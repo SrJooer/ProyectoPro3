@@ -1,15 +1,20 @@
 #include "Paleta.h"
 #include "Constantes.h"
 
-#include <QGraphicsScene>
-#include <QGraphicsRectItem>
 #include <QBrush>
+#include <QGraphicsRectItem>
+#include <QGraphicsScene>
 #include <QPen>
 
 #include <algorithm>
 
-Paleta::Paleta(QGraphicsScene* esc)
-    : escena(esc), item(nullptr), x(0), ancho(Const::PALETA_ANCHO), izq(false), der(false)
+Paleta::Paleta(QGraphicsScene *esc)
+    : escena(esc)
+    , item(nullptr)
+    , x(0)
+    , ancho(Const::PALETA_ANCHO)
+    , izq(false)
+    , der(false)
 {
     item = new QGraphicsRectItem(0, 0, ancho, Const::PALETA_ALTO);
     item->setBrush(QBrush(Qt::white));

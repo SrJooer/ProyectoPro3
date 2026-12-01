@@ -8,8 +8,8 @@ class Bloque
 public:
     Bloque();
 
-    bool               activo;
-    QGraphicsRectItem* item;
+    bool activo;
+    QGraphicsRectItem *item;
 };
 
 #endif

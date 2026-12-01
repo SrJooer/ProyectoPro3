@@ -9,15 +9,15 @@ class QGraphicsRectItem;
 class Paleta
 {
 public:
-    explicit Paleta(QGraphicsScene* escena);
+    explicit Paleta(QGraphicsScene *escena);
     ~Paleta();
 
-    Paleta(const Paleta&) = delete;
-    Paleta& operator=(const Paleta&) = delete;
+    Paleta(const Paleta &) = delete;
+    Paleta &operator=(const Paleta &) = delete;
 
     void mover(double dt);
     void setIzquierda(bool activa) { izq = activa; }
-    void setDerecha(bool activa)   { der = activa; }
+    void setDerecha(bool activa) { der = activa; }
     void setCentroX(double cx);
 
     QRectF rect() const;
@@ -25,11 +25,11 @@ public:
     double arriba() const;
 
 private:
-    QGraphicsScene*    escena;
-    QGraphicsRectItem* item;
+    QGraphicsScene *escena;
+    QGraphicsRectItem *item;
     double x;
     double ancho;
-    bool   izq, der;
+    bool izq, der;
 };
 
 #endif

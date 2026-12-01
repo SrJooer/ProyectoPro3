@@ -1,8 +1,8 @@
 #ifndef JUEGO_H
 #define JUEGO_H
 
-#include <QGraphicsView>
 #include <QElapsedTimer>
+#include <QGraphicsView>
 #include <QString>
 
 class QTimer;
@@ -17,14 +17,14 @@ class Juego : public QGraphicsView
 {
     Q_OBJECT
 public:
-    explicit Juego(QWidget* parent = nullptr);
+    explicit Juego(QWidget *parent = nullptr);
     ~Juego() override;
 
 protected:
-    void keyPressEvent(QKeyEvent* e) override;
-    void keyReleaseEvent(QKeyEvent* e) override;
-    void mouseMoveEvent(QMouseEvent* e) override;
-    void mousePressEvent(QMouseEvent* e) override;
+    void keyPressEvent(QKeyEvent *e) override;
+    void keyReleaseEvent(QKeyEvent *e) override;
+    void mouseMoveEvent(QMouseEvent *e) override;
+    void mousePressEvent(QMouseEvent *e) override;
 
 private slots:
     void actualizar();
@@ -37,25 +37,25 @@ private:
     void nuevaPelotaPegada();
     void lanzar();
     void simularPelota(double dt);
-    void terminar(const QString& titulo);
+    void terminar(const QString &titulo);
     void actualizarHUD();
 
-    QGraphicsScene* escena = nullptr;
-    MatrizBloques*  matriz = nullptr;
-    Paleta*         paleta = nullptr;
-    Pelota*         pelota = nullptr;
-    QTimer*         timer  = nullptr;
-    QElapsedTimer   reloj;
+    QGraphicsScene *escena = nullptr;
+    MatrizBloques *matriz = nullptr;
+    Paleta *paleta = nullptr;
+    Pelota *pelota = nullptr;
+    QTimer *timer = nullptr;
+    QElapsedTimer reloj;
 
     Estado estado = ESPERANDO;
-    int    vidas = 0;
-    int    puntos = 0;
-    bool   verVector = true;
+    int vidas = 0;
+    int puntos = 0;
+    bool verVector = true;
 
-    QGraphicsSimpleTextItem* txtVidas  = nullptr;
-    QGraphicsSimpleTextItem* txtPuntos = nullptr;
-    QGraphicsRectItem*       velo      = nullptr;
-    QGraphicsSimpleTextItem* mensaje   = nullptr;
+    QGraphicsSimpleTextItem *txtVidas = nullptr;
+    QGraphicsSimpleTextItem *txtPuntos = nullptr;
+    QGraphicsRectItem *velo = nullptr;
+    QGraphicsSimpleTextItem *mensaje = nullptr;
 };
 
 #endif

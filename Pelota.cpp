@@ -1,10 +1,10 @@
 #include "Pelota.h"
 #include "Constantes.h"
 
-#include <QGraphicsScene>
+#include <QBrush>
 #include <QGraphicsEllipseItem>
 #include <QGraphicsLineItem>
-#include <QBrush>
+#include <QGraphicsScene>
 #include <QPen>
 
 #include <algorithm>
@@ -12,9 +12,16 @@
 
 int Pelota::contador = 0;
 
-Pelota::Pelota(QGraphicsScene* esc, double x, double y)
-    : px(x), py(y), vx(0), vy(0), rad(Const::PELOTA_RADIO), viva(true),
-      escena(esc), item(nullptr), lineaVector(nullptr)
+Pelota::Pelota(QGraphicsScene *esc, double x, double y)
+    : px(x)
+    , py(y)
+    , vx(0)
+    , vy(0)
+    , rad(Const::PELOTA_RADIO)
+    , viva(true)
+    , escena(esc)
+    , item(nullptr)
+    , lineaVector(nullptr)
 {
     item = new QGraphicsEllipseItem(-rad, -rad, 2 * rad, 2 * rad);
     item->setBrush(QBrush(Qt::white));
@@ -48,7 +55,7 @@ Pelota::~Pelota()
 
 void Pelota::lanzar(double anguloRad)
 {
-    vx =  Const::RAPIDEZ * std::sin(anguloRad);
+    vx = Const::RAPIDEZ * std::sin(anguloRad);
     vy = -Const::RAPIDEZ * std::cos(anguloRad);
     sincronizar();
 }
@@ -101,7 +108,7 @@ void Pelota::evitarTrayectoriaHorizontal()
     }
 }
 
-void Pelota::rebotarParedes(const QRectF& area)
+void Pelota::rebotarParedes(const QRectF &area)
 {
     if (px - rad < area.left()) {
         px = area.left() + rad;
@@ -122,20 +129,22 @@ void Pelota::rebotarParedes(const QRectF& area)
     sincronizar();
 }
 
-bool Pelota::rebotarPaleta(const QRectF& r)
+bool Pelota::rebotarPaleta(const QRectF &r)
 {
-    if (vy <= 0) return false;
+    if (vy <= 0)
+        return false;
 
     const double cx = std::clamp(px, r.left(), r.right());
-    const double cy = std::clamp(py, r.top(),  r.bottom());
+    const double cy = std::clamp(py, r.top(), r.bottom());
     const double dx = px - cx, dy = py - cy;
-    if (dx * dx + dy * dy > rad * rad) return false;
+    if (dx * dx + dy * dy > rad * rad)
+        return false;
 
     if (py <= r.center().y()) {
         double rel = (px - r.center().x()) / (r.width() / 2.0);
         rel = std::clamp(rel, -1.0, 1.0);
         const double ang = rel * Const::ANGULO_MAX;
-        vx =  Const::RAPIDEZ * std::sin(ang);
+        vx = Const::RAPIDEZ * std::sin(ang);
         vy = -Const::RAPIDEZ * std::cos(ang);
         py = r.top() - rad - 0.01;
     } else {
@@ -148,13 +157,14 @@ bool Pelota::rebotarPaleta(const QRectF& r)
     return true;
 }
 
-bool Pelota::colisionarRect(const QRectF& r)
+bool Pelota::colisionarRect(const QRectF &r)
 {
     const double cx = std::clamp(px, r.left(), r.right());
-    const double cy = std::clamp(py, r.top(),  r.bottom());
+    const double cy = std::clamp(py, r.top(), r.bottom());
     const double dx = px - cx, dy = py - cy;
     const double d2 = dx * dx + dy * dy;
-    if (d2 > rad * rad) return false;
+    if (d2 > rad * rad)
+        return false;
 
     double nx, ny;
     if (d2 > 1e-9) {
@@ -164,13 +174,26 @@ bool Pelota::colisionarRect(const QRectF& r)
         px = cx + nx * (rad + 0.01);
         py = cy + ny * (rad + 0.01);
     } else {
-        const double izq = px - r.left(),  der = r.right()  - px;
-        const double arr = py - r.top(),   aba = r.bottom() - py;
+        const double izq = px - r.left(), der = r.right() - px;
+        const double arr = py - r.top(), aba = r.bottom() - py;
         const double m = std::min(std::min(izq, der), std::min(arr, aba));
-        if      (m == izq) { nx = -1; ny =  0; px = r.left()   - rad; }
-        else if (m == der) { nx =  1; ny =  0; px = r.right()  + rad; }
-        else if (m == arr) { nx =  0; ny = -1; py = r.top()    - rad; }
-        else               { nx =  0; ny =  1; py = r.bottom() + rad; }
+        if (m == izq) {
+            nx = -1;
+            ny = 0;
+            px = r.left() - rad;
+        } else if (m == der) {
+            nx = 1;
+            ny = 0;
+            px = r.right() + rad;
+        } else if (m == arr) {
+            nx = 0;
+            ny = -1;
+            py = r.top() - rad;
+        } else {
+            nx = 0;
+            ny = 1;
+            py = r.bottom() + rad;
+        }
     }
 
     const bool iba_contra = (vx * nx + vy * ny) < 0;
@@ -183,7 +206,8 @@ bool Pelota::colisionarRect(const QRectF& r)
 
 void Pelota::sincronizar()
 {
-    if (item) item->setPos(px, py);
+    if (item)
+        item->setPos(px, py);
     if (lineaVector)
         lineaVector->setLine(px, py, px + vx * Const::ESCALA_VECTOR, py + vy * Const::ESCALA_VECTOR);
 }
