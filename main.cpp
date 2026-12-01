@@ -1,17 +1,34 @@
 #include <QApplication>
 #include <QMessageBox>
 #include <QStackedWidget>
+#include <QThread>
+#include <QUrl>
 #include "Constantes.h"
-#include "GestorUsuarios.h"
+#include "gestorusuarios.h"
+#include "HiloMusica.h"
 #include "Juego.h"
 #include "MenuJuego.h"
 #include "MenuPrincipal.h"
 #include "PaginaInicioSesion.h"
-#include "PaginaRegistro.h"
+#include "paginaregistro.h"
 
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+
+    auto *hiloAudio = new QThread(&app);
+    auto *musica = new HiloMusica(QUrl("qrc:/new/audio/Recursos/Musica BrickBreaker.mp3"), 0.4f);
+    musica->moveToThread(hiloAudio);
+
+    QObject::connect(hiloAudio, &QThread::started, musica, &HiloMusica::iniciar);
+    QObject::connect(&app, &QApplication::aboutToQuit, [&]() {
+        QMetaObject::invokeMethod(musica, "detener", Qt::BlockingQueuedConnection);
+        hiloAudio->quit();
+        hiloAudio->wait();
+    });
+    QObject::connect(hiloAudio, &QThread::finished, musica, &QObject::deleteLater);
+
+    hiloAudio->start();
 
     QStackedWidget ventana;
     ventana.setWindowTitle("Brick Breaker");
