@@ -3,12 +3,20 @@
 
 class QGraphicsRectItem;
 
+enum TipoBloque { VACIO, NORMAL, RESISTENTE, IRROMPIBLE };
+
 class Bloque
 {
 public:
     Bloque();
 
-    bool               activo;
+    void configurar(TipoBloque nuevoTipo);
+    bool rompible() const { return tipo == NORMAL || tipo == RESISTENTE; }
+    bool golpear();
+    void pintar();
+
+    TipoBloque         tipo;
+    int                golpes;
     QGraphicsRectItem* item;
 };
 

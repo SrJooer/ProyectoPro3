@@ -16,11 +16,11 @@ public:
     MatrizBloques(const MatrizBloques&) = delete;
     MatrizBloques& operator=(const MatrizBloques&) = delete;
 
-    void construir();
+    void construir(int preset);
 
     bool procesarColision(Pelota& pelota);
 
-    int restantes() const { return activos; }
+    int restantes() const { return rompibles; }
     static int itemsVivos() { return items; }
 
 private:
@@ -32,7 +32,7 @@ private:
     Bloque**        matriz;
     int             filas;
     int             columnas;
-    int             activos;
+    int             rompibles;
 
     static int items;
 };

@@ -12,6 +12,7 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 set(PROJECT_SOURCES
     main.cpp
     Constantes.h
+    Presets.h
     Bloque.h        Bloque.cpp
     MatrizBloques.h MatrizBloques.cpp
     Pelota.h        Pelota.cpp

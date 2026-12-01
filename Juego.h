@@ -30,14 +30,16 @@ private slots:
     void actualizar();
 
 private:
-    enum Estado { ESPERANDO, JUGANDO, FIN };
+    enum Estado { ESPERANDO, JUGANDO, ENTRE_RONDAS, FIN };
 
     void crearEscenario();
     void reiniciar();
+    void cargarRonda();
+    int  elegirPreset() const;
     void nuevaPelotaPegada();
     void lanzar();
     void simularPelota(double dt);
-    void terminar(const QString& titulo);
+    void detener(Estado nuevoEstado, const QString& titulo, const QString& ayuda);
     void actualizarHUD();
 
     QGraphicsScene* escena = nullptr;
@@ -50,9 +52,12 @@ private:
     Estado estado = ESPERANDO;
     int    vidas = 0;
     int    puntos = 0;
+    int    ronda = 0;
+    int    preset = -1;
     bool   verVector = true;
 
     QGraphicsSimpleTextItem* txtVidas  = nullptr;
+    QGraphicsSimpleTextItem* txtRonda  = nullptr;
     QGraphicsSimpleTextItem* txtPuntos = nullptr;
     QGraphicsRectItem*       velo      = nullptr;
     QGraphicsSimpleTextItem* mensaje   = nullptr;

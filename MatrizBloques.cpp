@@ -1,20 +1,21 @@
 #include "MatrizBloques.h"
 #include "Constantes.h"
 #include "Pelota.h"
+#include "Presets.h"
 
 #include <QGraphicsScene>
 #include <QGraphicsRectItem>
-#include <QBrush>
 #include <QPen>
 #include <QDebug>
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 int MatrizBloques::items = 0;
 
 MatrizBloques::MatrizBloques(QGraphicsScene* esc)
-    : escena(esc), matriz(nullptr), filas(0), columnas(0), activos(0)
+    : escena(esc), matriz(nullptr), filas(0), columnas(0), rompibles(0)
 {
 }
 
@@ -42,10 +43,10 @@ void MatrizBloques::liberar()
     }
     delete[] matriz;
     matriz = nullptr;
-    filas = columnas = activos = 0;
+    filas = columnas = rompibles = 0;
 }
 
-void MatrizBloques::construir()
+void MatrizBloques::construir(int preset)
 {
     liberar();
 
@@ -59,16 +60,18 @@ void MatrizBloques::construir()
     for (int i = 0; i < filas; ++i) {
         for (int j = 0; j < columnas; ++j) {
             Bloque& b = matriz[i][j];
-            b.activo = true;
+            b.configurar(static_cast<TipoBloque>(Presets::DATOS[preset][i][j]));
+            if (b.tipo == VACIO) continue;
+
             b.item = new QGraphicsRectItem(rectCelda(i, j));
-            b.item->setBrush(QBrush(Qt::white));
             b.item->setPen(Qt::NoPen);
+            b.pintar();
             escena->addItem(b.item);
             ++items;
-            ++activos;
+            if (b.rompible()) ++rompibles;
         }
     }
-    qDebug() << "Matriz creada:" << filas << "x" << columnas << "=" << activos << "bloques";
+    qDebug() << "Preset" << preset + 1 << "cargado:" << rompibles << "bloques rompibles";
 }
 
 void MatrizBloques::destruirBloque(int i, int j)
@@ -80,9 +83,9 @@ void MatrizBloques::destruirBloque(int i, int j)
         b.item = nullptr;
         --items;
     }
-    b.activo = false;
-    --activos;
-    qDebug() << "matriz[" << i << "][" << j << "] liberado | quedan" << activos;
+    b.configurar(VACIO);
+    --rompibles;
+    qDebug() << "matriz[" << i << "][" << j << "] liberado | quedan" << rompibles;
 }
 
 QRectF MatrizBloques::rectCelda(int i, int j) const
@@ -106,14 +109,30 @@ bool MatrizBloques::procesarColision(Pelota& p)
     c0 = std::max(c0, 0);  c1 = std::min(c1, columnas - 1);
     f0 = std::max(f0, 0);  f1 = std::min(f1, filas - 1);
 
+    int fila = -1, columna = -1;
+    double menor = std::numeric_limits<double>::max();
     for (int i = f0; i <= f1; ++i) {
         for (int j = c0; j <= c1; ++j) {
-            if (!matriz[i][j].activo) continue;
-            if (p.colisionarRect(rectCelda(i, j))) {
-                destruirBloque(i, j);
-                return true;
+            if (matriz[i][j].tipo == VACIO) continue;
+            const QRectF r = rectCelda(i, j);
+            const double dx = p.x() - std::clamp(p.x(), r.left(), r.right());
+            const double dy = p.y() - std::clamp(p.y(), r.top(),  r.bottom());
+            const double d2 = dx * dx + dy * dy;
+            if (d2 < menor) {
+                menor = d2;
+                fila = i;
+                columna = j;
             }
         }
     }
-    return false;
+    if (fila < 0 || !p.colisionarRect(rectCelda(fila, columna))) return false;
+
+    Bloque& b = matriz[fila][columna];
+    if (!b.rompible()) return false;
+
+    if (b.golpear())
+        destruirBloque(fila, columna);
+    else
+        b.pintar();
+    return true;
 }
