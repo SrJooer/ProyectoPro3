@@ -5,10 +5,10 @@
 #include <QGraphicsView>
 #include <QString>
 
-class QTimer;
 class QGraphicsScene;
-class QGraphicsRectItem;
 class QGraphicsSimpleTextItem;
+class QGraphicsRectItem;
+class QTimer;
 class MatrizBloques;
 class Paleta;
 class Pelota;
@@ -16,9 +16,12 @@ class Pelota;
 class Juego : public QGraphicsView
 {
     Q_OBJECT
+
 public:
     explicit Juego(QWidget *parent = nullptr);
-    ~Juego() override;
+    ~Juego();
+
+    void reiniciar();
 
 protected:
     void keyPressEvent(QKeyEvent *e) override;
@@ -30,15 +33,16 @@ private slots:
     void actualizar();
 
 private:
-    enum Estado { ESPERANDO, JUGANDO, FIN };
+    enum Estado { ESPERANDO, JUGANDO, ENTRE_RONDAS, FIN };
 
     void crearEscenario();
-    void reiniciar();
+    void actualizarHUD();
+    void cargarRonda();
+    int elegirPreset() const;
     void nuevaPelotaPegada();
     void lanzar();
+    void detener(Estado nuevoEstado, const QString &titulo, const QString &ayuda);
     void simularPelota(double dt);
-    void terminar(const QString &titulo);
-    void actualizarHUD();
 
     QGraphicsScene *escena = nullptr;
     MatrizBloques *matriz = nullptr;
@@ -50,9 +54,12 @@ private:
     Estado estado = ESPERANDO;
     int vidas = 0;
     int puntos = 0;
+    int ronda = 0;
+    int preset = -1;
     bool verVector = true;
 
     QGraphicsSimpleTextItem *txtVidas = nullptr;
+    QGraphicsSimpleTextItem *txtRonda = nullptr;
     QGraphicsSimpleTextItem *txtPuntos = nullptr;
     QGraphicsRectItem *velo = nullptr;
     QGraphicsSimpleTextItem *mensaje = nullptr;

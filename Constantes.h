@@ -27,6 +27,14 @@ constexpr double ESCALA_VECTOR = 0.12;
 
 constexpr int VIDAS = 3;
 
-} // namespace Const
+
+constexpr int PUNTOS_POR_GOLPE  = 10;
+constexpr int GOLPES_RESISTENTE = 3;
+
+constexpr unsigned int COLOR_NORMAL     = 0xFFFFFF;
+constexpr unsigned int COLOR_IRROMPIBLE = 0x5A5A5A;
+constexpr unsigned int COLOR_RESISTENTE[GOLPES_RESISTENTE] = { 0xFFD2A8, 0xFF8A2A, 0xA8430A };
+
+}
 
 #endif

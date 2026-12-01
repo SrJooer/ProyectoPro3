@@ -12,6 +12,7 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 set(PROJECT_SOURCES
     main.cpp
     Constantes.h
+    Presets.h
     Bloque.h        Bloque.cpp
     MatrizBloques.h MatrizBloques.cpp
     Pelota.h        Pelota.cpp
@@ -19,6 +20,11 @@ set(PROJECT_SOURCES
     Juego.h         Juego.cpp
 )
 
-add_executable(BrickBreaker ${PROJECT_SOURCES})
+add_executable(BrickBreaker ${PROJECT_SOURCES}
+    MenuPrincipal.h MenuPrincipal.cpp
+    GestorUsuarios.h GestorUsuarios.cpp
+    PaginaRegistro.h PaginaRegistro.cpp
+    PaginaInicioSesion.h PaginaInicioSesion.cpp
+    MenuJuego.h MenuJuego.cpp)
 set_target_properties(BrickBreaker PROPERTIES WIN32_EXECUTABLE ON)
 target_link_libraries(BrickBreaker PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)

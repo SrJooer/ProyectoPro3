@@ -3,6 +3,7 @@
 #include "MatrizBloques.h"
 #include "Paleta.h"
 #include "Pelota.h"
+#include "Presets.h"
 
 #include <QBrush>
 #include <QDebug>
@@ -75,6 +76,8 @@ void Juego::crearEscenario()
     txtVidas = escena->addSimpleText("", fuente);
     txtVidas->setBrush(QBrush(Qt::white));
     txtVidas->setPos(16, 7);
+    txtRonda = escena->addSimpleText("", fuente);
+    txtRonda->setBrush(QBrush(Qt::white));
     txtPuntos = escena->addSimpleText("", fuente);
     txtPuntos->setBrush(QBrush(Qt::white));
 
@@ -95,6 +98,8 @@ void Juego::crearEscenario()
 void Juego::actualizarHUD()
 {
     txtVidas->setText(QString("VIDAS %1").arg(vidas));
+    txtRonda->setText(QString("RONDA %1").arg(ronda));
+    txtRonda->setPos((Const::ANCHO - txtRonda->boundingRect().width()) / 2, 7);
     txtPuntos->setText(QString("PUNTOS %1").arg(puntos));
     txtPuntos->setPos(Const::ANCHO - 16 - txtPuntos->boundingRect().width(), 7);
 }
@@ -103,12 +108,28 @@ void Juego::reiniciar()
 {
     vidas = Const::VIDAS;
     puntos = 0;
-    matriz->construir();
+    ronda = 1;
     paleta->setCentroX(Const::ANCHO / 2.0);
+    cargarRonda();
+}
+
+void Juego::cargarRonda()
+{
+    preset = elegirPreset();
+    matriz->construir(preset);
     velo->hide();
     mensaje->hide();
     nuevaPelotaPegada();
     actualizarHUD();
+}
+
+int Juego::elegirPreset() const
+{
+    if (preset < 0)
+        return QRandomGenerator::global()->bounded(Presets::TOTAL);
+
+    const int elegido = QRandomGenerator::global()->bounded(Presets::TOTAL - 1);
+    return (elegido >= preset) ? elegido + 1 : elegido;
 }
 
 void Juego::nuevaPelotaPegada()
@@ -122,6 +143,11 @@ void Juego::nuevaPelotaPegada()
 
 void Juego::lanzar()
 {
+    if (estado == ENTRE_RONDAS) {
+        ++ronda;
+        cargarRonda();
+        return;
+    }
     if (estado != ESPERANDO || !pelota)
         return;
     const double angulo = (QRandomGenerator::global()->generateDouble() * 2.0 - 1.0) * 0.35;
@@ -130,10 +156,12 @@ void Juego::lanzar()
     reloj.restart();
 }
 
-void Juego::terminar(const QString &titulo)
+void Juego::detener(Estado nuevoEstado, const QString &titulo, const QString &ayuda)
 {
-    estado = FIN;
-    mensaje->setText(titulo + "\nPUNTOS " + QString::number(puntos) + "\n\nR = reiniciar");
+    delete pelota;
+    pelota = nullptr;
+    estado = nuevoEstado;
+    mensaje->setText(titulo + "\nPUNTOS " + QString::number(puntos) + "\n\n" + ayuda);
     mensaje->setPos((Const::ANCHO - mensaje->boundingRect().width()) / 2, 230);
     velo->show();
     mensaje->show();
@@ -151,16 +179,14 @@ void Juego::actualizar()
         pelota->ponerEn(paleta->centroX(), paleta->arriba() - Const::PELOTA_RADIO - 1);
     } else if (estado == JUGANDO) {
         simularPelota(dt);
-        if (!pelota->estaViva()) {
-            if (--vidas <= 0) {
-                delete pelota;
-                pelota = nullptr;
-                terminar("GAME OVER");
-            } else {
+        if (matriz->restantes() == 0) {
+            detener(ENTRE_RONDAS, QString("RONDA %1 COMPLETADA").arg(ronda),
+                    "ESPACIO = siguiente ronda");
+        } else if (!pelota->estaViva()) {
+            if (--vidas <= 0)
+                detener(FIN, "GAME OVER", "R = reiniciar");
+            else
                 nuevaPelotaPegada();
-            }
-        } else if (matriz->restantes() == 0) {
-            terminar("COMPLETADO");
         }
     }
     actualizarHUD();
@@ -178,7 +204,7 @@ void Juego::simularPelota(double dt)
             break;
         pelota->rebotarPaleta(paleta->rect());
         if (matriz->procesarColision(*pelota))
-            puntos += 10;
+            puntos += Const::PUNTOS_POR_GOLPE;
     }
 }
 

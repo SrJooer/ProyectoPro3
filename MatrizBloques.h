@@ -16,11 +16,11 @@ public:
     MatrizBloques(const MatrizBloques &) = delete;
     MatrizBloques &operator=(const MatrizBloques &) = delete;
 
-    void construir();
+    void construir(int preset);
 
     bool procesarColision(Pelota &pelota);
 
-    int restantes() const { return activos; }
+    int restantes() const { return rompibles; }
     static int itemsVivos() { return items; }
 
 private:
@@ -28,11 +28,11 @@ private:
     void destruirBloque(int i, int j);
     QRectF rectCelda(int i, int j) const;
 
-    QGraphicsScene *escena;
-    Bloque **matriz;
-    int filas;
-    int columnas;
-    int activos;
+    QGraphicsScene* escena;
+    Bloque**        matriz;
+    int             filas;
+    int             columnas;
+    int             rompibles;
 
     static int items;
 };
