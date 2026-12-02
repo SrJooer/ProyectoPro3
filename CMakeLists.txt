@@ -1,32 +1,96 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(BrickBreaker VERSION 0.1 LANGUAGES CXX)
-
-set(CMAKE_AUTOUIC ON)
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTORCC ON)
+project(BrickBreaker VERSION 1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia)
 
-qt_add_executable(BrickBreaker
-    main.cpp
-    Bloque.h Bloque.cpp
-    Constantes.h
-    gestorusuarios.h gestorusuarios.cpp
-    HiloMusica.h HiloMusica.cpp
-    Juego.h Juego.cpp
-    MatrizBloques.h MatrizBloques.cpp
-    MenuJuego.h MenuJuego.cpp
-    MenuPrincipal.h MenuPrincipal.cpp
-    PaginaInicioSesion.h PaginaInicioSesion.cpp
-    paginaregistro.h paginaregistro.cpp
-    Paleta.h Paleta.cpp
-    Pelota.h Pelota.cpp
-    Presets.h
-    recursos.qrc
+# Carpetas con los encabezados: así los #include son simples ("Pelota.h") sin importar la subcarpeta.
+set(CARPETAS_FUENTE
+    src/estructuras
+    src/nucleo
+    src/fisica
+    src/tablero
+    src/audio
+    src/datos
+    src/juego
+    src/interfaz
 )
 
+qt_add_executable(BrickBreaker
+    main.cpp
+    recursos.qrc
+
+    # Estructuras de datos hechas a mano (colas y pilas con punteros)
+    src/estructuras/Cola.h
+    src/estructuras/Pila.h
+
+    # Configuración compartida
+    src/nucleo/Constantes.h
+    src/nucleo/TipoPowerUp.h
+    src/nucleo/Niveles.h        src/nucleo/Niveles.cpp
+    src/nucleo/Tema.h           src/nucleo/Tema.cpp
+
+    # Física (se ejecuta en un hilo secundario)
+    src/fisica/Pelota.h         src/fisica/Pelota.cpp
+    src/fisica/Proyectil.h      src/fisica/Proyectil.cpp
+    src/fisica/MotorFisica.h    src/fisica/MotorFisica.cpp
+
+    # Tablero: matriz de bloques, paleta, power-ups
+    src/tablero/Bloque.h            src/tablero/Bloque.cpp
+    src/tablero/MatrizBloques.h     src/tablero/MatrizBloques.cpp
+    src/tablero/Paleta.h            src/tablero/Paleta.cpp
+    src/tablero/PowerUp.h           src/tablero/PowerUp.cpp
+    src/tablero/GestorEfectos.h     src/tablero/GestorEfectos.cpp
+    src/tablero/VistasMoviles.h     src/tablero/VistasMoviles.cpp
+
+    # Audio
+    src/audio/GestorAudio.h     src/audio/GestorAudio.cpp
+
+    # Archivos de datos
+    src/datos/RutasApp.h            src/datos/RutasApp.cpp
+    src/datos/Ajustes.h             src/datos/Ajustes.cpp
+    src/datos/GestorUsuarios.h      src/datos/GestorUsuarios.cpp
+    src/datos/GestorPuntajes.h      src/datos/GestorPuntajes.cpp
+    src/datos/GestorPartidas.h      src/datos/GestorPartidas.cpp
+
+    # Reglas y pantalla del juego
+    src/juego/Hud.h             src/juego/Hud.cpp
+    src/juego/Partida.h         src/juego/Partida.cpp
+    src/juego/Juego.h           src/juego/Juego.cpp
+
+    # Pantallas de la aplicación
+    src/interfaz/MenuPrincipal.h        src/interfaz/MenuPrincipal.cpp
+    src/interfaz/PaginaInicioSesion.h   src/interfaz/PaginaInicioSesion.cpp
+    src/interfaz/PaginaRegistro.h       src/interfaz/PaginaRegistro.cpp
+    src/interfaz/MenuJuego.h            src/interfaz/MenuJuego.cpp
+    src/interfaz/PantallaNiveles.h      src/interfaz/PantallaNiveles.cpp
+    src/interfaz/PantallaRanking.h      src/interfaz/PantallaRanking.cpp
+    src/interfaz/PantallaTutorial.h     src/interfaz/PantallaTutorial.cpp
+    src/interfaz/PantallaAjustes.h      src/interfaz/PantallaAjustes.cpp
+    src/interfaz/VentanaPrincipal.h     src/interfaz/VentanaPrincipal.cpp
+)
+
+target_include_directories(BrickBreaker PRIVATE ${CARPETAS_FUENTE})
 target_link_libraries(BrickBreaker PRIVATE Qt6::Widgets Qt6::Multimedia)
+set_target_properties(BrickBreaker PROPERTIES WIN32_EXECUTABLE ON)
+
+# La música NO va dentro del ejecutable (el .mp3 pesa decenas de MB y compilarlo como recurso
+# consumía varios GB de RAM). Se copia junto al .exe, en Recursos/Musica, después de compilar.
+set(CARPETA_MUSICA "${CMAKE_CURRENT_SOURCE_DIR}/Recursos/Musica")
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.26)
+    set(COPIAR_CARPETA copy_directory_if_different)
+else()
+    set(COPIAR_CARPETA copy_directory)
+endif()
+add_custom_command(TARGET BrickBreaker POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E ${COPIAR_CARPETA} "${CARPETA_MUSICA}" "$<TARGET_FILE_DIR:BrickBreaker>/Recursos/Musica"
+    COMMENT "Copiando la música junto al ejecutable")
+
+# Instalación (para armar el instalador): el ejecutable y la carpeta de música.
+install(TARGETS BrickBreaker RUNTIME DESTINATION .)
+install(DIRECTORY "${CARPETA_MUSICA}" DESTINATION Recursos)

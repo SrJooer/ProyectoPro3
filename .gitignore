@@ -6,3 +6,6 @@ Makefile*
 *.o
 *.exe
 .qmake.stash
+.qtcreator/
+build*/
+*.user

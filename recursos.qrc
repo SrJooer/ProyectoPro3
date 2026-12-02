@@ -1,5 +1,17 @@
 <RCC>
-    <qresource prefix="/new/audio">
-        <file>Recursos/Musica BrickBreaker.mp3</file>
+    <!-- Solo efectos de sonido pequeños. La música (varios MB) NO se incrusta: se carga desde Recursos/Musica. -->
+    <qresource prefix="/sonidos">
+        <file alias="rebote_pared.wav">Recursos/Sonidos/rebote_pared.wav</file>
+        <file alias="rebote_paleta.wav">Recursos/Sonidos/rebote_paleta.wav</file>
+        <file alias="golpe_bloque.wav">Recursos/Sonidos/golpe_bloque.wav</file>
+        <file alias="bloque_destruido.wav">Recursos/Sonidos/bloque_destruido.wav</file>
+        <file alias="golpe_metal.wav">Recursos/Sonidos/golpe_metal.wav</file>
+        <file alias="powerup_bueno.wav">Recursos/Sonidos/powerup_bueno.wav</file>
+        <file alias="powerup_malo.wav">Recursos/Sonidos/powerup_malo.wav</file>
+        <file alias="laser.wav">Recursos/Sonidos/laser.wav</file>
+        <file alias="vida_perdida.wav">Recursos/Sonidos/vida_perdida.wav</file>
+        <file alias="vida_extra.wav">Recursos/Sonidos/vida_extra.wav</file>
+        <file alias="nivel_completado.wav">Recursos/Sonidos/nivel_completado.wav</file>
+        <file alias="game_over.wav">Recursos/Sonidos/game_over.wav</file>
     </qresource>
 </RCC>

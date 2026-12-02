@@ -1,39 +1,98 @@
-# Brick Breaker (prototipo de física y matriz)
+# Brick Breaker (Rompe Bloques)
 
-Qt 6 Widgets + C++17. Abrir `CMakeLists.txt` con Qt Creator y elegir el kit **Desktop Qt 6.x MinGW 64-bit**.
+Proyecto final de Programación III. Qt 6 Widgets (`QGraphicsView` / `QGraphicsScene`) y C++17.
 
-Prototipo mínimo para probar solo dos cosas: **física vectorial** de la pelota y **matriz dinámica con puntero doble** (`Bloque**`).
-Sin niveles, sin power-ups, sin tiempo, todo blanco sobre negro.
+Abre `CMakeLists.txt` con Qt Creator y elige el kit **Desktop Qt 6.x MinGW 64-bit**. Necesita los módulos **Widgets** y **Multimedia** de Qt.
 
-## Importante: carpeta de compilación sin tildes
-Esta ruta tiene tildes y espacios (`Programación III`). `moc` (AUTOMOC) falla si la **carpeta de compilación**
-tiene tildes, y el generador *Makefiles* también falla con la ruta del código. Solución en Qt Creator:
-1. *Projects* (`Ctrl+5`) → *Build* → **Build directory** = `C:\qtbuild\BrickBreaker-Debug` (sin tildes ni espacios).
-2. Generador **Ninja** (*Preferences → Kits → kit MinGW → CMake generator*, y en *Build → Initial Configuration* la clave `CMAKE_GENERATOR`).
-3. *Build → Clear CMake Configuration*, luego *Build → Run CMake* y `Ctrl+R`.
+## Si la compilación falla con rutas con tildes
+Esta carpeta tiene tilde y espacios (`Programación III`). `moc` falla si la **carpeta de compilación** tiene tildes. En Qt Creator:
+*Projects* → *Build* → **Build directory** = `C:\qtbuild\BrickBreaker-Debug`, con el generador **Ninja**.
 
-Alternativa: mover el proyecto a una ruta simple como `C:\Proyectos\BrickBreaker`.
+## Por qué antes se consumían 7 GB de RAM al compilar
+La música (`Musica BrickBreaker.mp3`, 70 MB) estaba dentro de `recursos.qrc`. Qt convierte cada recurso en un arreglo de C++
+(`qrc_recursos.cpp`) y ese archivo salía de **346 MB de código fuente**; el compilador y el analizador de código de Qt Creator
+tenían que cargar 70 millones de elementos en memoria.
+
+**Solución:** la música ya no se incrusta. Vive en `Recursos/Musica/` y CMake la copia junto al `.exe` al compilar.
+`recursos.qrc` solo contiene los efectos de sonido (12 archivos, 196 KB en total). Resultado: el proceso del compilador más pesado usa unos 300 MB.
 
 ## Controles
 | Acción | Tecla |
 |---|---|
-| Mover paleta | Flechas, A / D o ratón |
-| Lanzar pelota | Espacio o clic |
-| Mostrar / ocultar la línea del vector velocidad | V |
-| Reiniciar | R |
+| Mover la paleta | Flechas, A / D o ratón |
+| Lanzar la pelota, disparar el láser o pasar de nivel | Espacio o clic |
+| Pausa | Esc o P |
+| Mostrar / ocultar el vector velocidad de las pelotas | V |
+| En pausa o al terminar: reiniciar nivel / guardar / menú | R / G / M |
 
-## Qué se puede observar
-- **Vector velocidad:** la línea fina que sale de la pelota es `v = (vx, vy)`. Su módulo se mantiene en `RAPIDEZ` siempre.
-- **Reflexión:** en paredes y bloques se aplica `r = v - 2(v·n)n`. En la paleta, el ángulo depende del punto de impacto (centro = vertical, extremos = hasta 60°).
-- **Matriz con puntero doble:** al romperse un bloque, la consola (*Application Output*) imprime `matriz[i][j] liberado`.
-  Al cerrar imprime cuántas pelotas e items de bloque siguen vivos (deben ser 0).
-
-## Clases
-| Archivo | Qué hace |
+## Niveles
+| Nivel | Qué tiene |
 |---|---|
-| `Bloque` | Celda: `activo` e item gráfico |
-| `MatrizBloques` | `Bloque** matriz` con `new` / `delete[]`; libera bloques individuales; colisión solo con celdas cercanas |
-| `Pelota` | `p += v*dt`, reflexión vectorial, colisión círculo-rectángulo, línea del vector |
-| `Paleta` | Movimiento por teclado/ratón |
-| `Juego` | `QGraphicsView` + `QTimer`, eventos, HUD de vidas y puntos |
-| `Constantes.h` | Valores ajustables (rapidez, ángulo máximo, tamaños, filas y columnas) |
+| 1 Muro estándar | Bloques de 1 golpe, velocidad constante, sin power-ups |
+| 2 Muro blindado | Bloques reforzados (2 o 3 golpes, cambian de color), bloques metálicos indestructibles, power-ups |
+| 3 Muros en movimiento | Filas que se desplazan, multipelota, láser y velocidad que aumenta con el tiempo |
+
+Cada nivel tiene dos diseños y el juego elige uno al azar **sin repetir el último**. Cada nivel tiene un límite de tiempo y los segundos que sobran dan puntos extra.
+Los diseños están en `src/nucleo/Niveles.cpp` como matrices fáciles de editar (`S` simple, `D` doble golpe, `T` triple golpe, `X` metálico, `V` vacío).
+
+## Power-ups
+Alargar paleta · reducir paleta · pelotas extra · láser temporal · puntos x2 · vida extra · velocidad extra.
+Los efectos temporales duran 12 s (`Const::DURACION_EFECTO`).
+
+## Cómo está organizado el código
+```
+main.cpp                      solo crea la aplicación y la ventana
+src/
+  estructuras/  Cola.h  Pila.h                  estructuras de datos hechas a mano con punteros
+  nucleo/       Constantes.h  Niveles  Tema  TipoPowerUp.h
+  fisica/       Pelota  Proyectil  MotorFisica  (se ejecuta en un hilo aparte)
+  tablero/      Bloque  MatrizBloques  Paleta  PowerUp  GestorEfectos  VistasMoviles
+  audio/        GestorAudio                     música, efectos y "ducking"
+  datos/        GestorUsuarios  GestorPuntajes  GestorPartidas  Ajustes  RutasApp
+  juego/        Partida  Juego  Hud
+  interfaz/     VentanaPrincipal  MenuPrincipal  PaginaInicioSesion  PaginaRegistro
+                MenuJuego  PantallaNiveles  PantallaRanking  PantallaTutorial  PantallaAjustes
+Recursos/       Musica/ (se copia junto al .exe)   Sonidos/ (se incrustan)
+herramientas/   generar_sonidos.py              crea los .wav por síntesis
+```
+
+| Clase | Responsabilidad |
+|---|---|
+| `VentanaPrincipal` | Muestra una pantalla a la vez y decide a cuál ir; une las pantallas con los archivos de datos |
+| `Juego` | Ventana del juego: convierte teclado y ratón en órdenes para `Partida` |
+| `Partida` | Reglas: vidas, puntos, cronómetro, niveles, estados, power-ups. Crea y coordina todo lo demás |
+| `Hud` | Dibuja textos (barra superior, avisos, pausa) |
+| `MotorFisica` | **Hilo secundario**: movimiento y colisiones de todas las pelotas y del láser |
+| `Pelota` / `Proyectil` | Datos y matemática vectorial (sin gráficos, por eso pueden vivir en el hilo de física) |
+| `MatrizBloques` / `Bloque` | `Bloque** matriz` con `new` / `delete[]`; liberación individual de cada bloque |
+| `Paleta` | La paleta del jugador |
+| `PowerUp` (+ 7 clases hijas) | Clase abstracta con **herencia simple**: cada power-up sobrescribe `aplicar()` |
+| `ReceptorPowerUps` | Interfaz que implementa `Partida`: lo único que los power-ups conocen de ella |
+| `GestorEfectos` | **Pila** de efectos temporales |
+| `Cola<T>` / `Pila<T>` | Estructuras de datos manuales con nodos y punteros |
+| `GestorAudio` | Música (pausar, volumen, cambiar canción) y efectos que bajan la música un poco al sonar |
+| `GestorUsuarios` / `GestorPuntajes` / `GestorPartidas` / `Ajustes` | Archivos: cuentas (hash SHA-256 con sal), ranking, partida guardada (binario) y preferencias |
+
+## Los hilos: quién hace qué
+- **Hilo principal:** interfaz, `Partida`, dibujo, power-ups que caen (`QTimer` de 16 ms), cronómetro.
+- **Hilo de física (`QThread`):** `MotorFisica` actualiza cada 8 ms las pelotas, el láser y las filas móviles.
+  No toca nada gráfico: avisa con **señales** (`pelotaMovida`, `bloqueDestruido`...) y la pantalla se actualiza en el hilo principal mediante **slots**.
+- Las órdenes del hilo principal al motor (lanzar pelota, pausar...) se ejecutan dentro del hilo de física, así que no hace falta un mutex.
+  Cada campo de `Bloque` lo toca un solo hilo (ver el comentario en `Bloque.h`).
+- Al cambiar de nivel o cerrar, `detenerYLimpiar()` espera (bloqueante) a que el hilo termine y borra todo antes de liberar la matriz.
+
+## Estructuras de datos (sin contenedores de Qt/STL para el juego)
+- `Cola<Pelota*>` y `Cola<Proyectil*>` en el motor; `Cola<PowerUp*>` y las colas de vistas en `Partida`.
+  Para quitar un elemento intermedio se usa la **rotación de la cola**.
+- `Pila<EfectoTemporal*>` en `GestorEfectos`; para quitar efectos vencidos se usan dos pilas.
+
+## Archivos que crea el juego
+En `%APPDATA%\UNITEC-Programacion3\BrickBreaker\`: `usuarios.txt`, `puntajes.txt`, `partida_*.dat`, `ajustes.ini`.
+
+## Audio
+- Cambiar la canción: *Ajustes → Canción* (o poner más archivos en `Recursos/Musica/`).
+- Para regenerar los efectos de sonido: `py herramientas/generar_sonidos.py`.
+- La pista incluida dura 1 h 12 min a 128 kbps (por eso pesa 70 MB). Para un repositorio más liviano, recorta una pista de 3 a 4 minutos con un editor de audio. Recuerda citar la fuente de la música en el informe.
+
+## Pendiente de la entrega (no es código)
+Instalador, informe con manual de usuario y manual técnico, presentación y publicación (GitHub Releases / Itch.io).
