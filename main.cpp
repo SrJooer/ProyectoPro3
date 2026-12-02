@@ -1,3 +1,4 @@
+#include "Tema.h"
 #include "VentanaPrincipal.h"
 
 #include <QApplication>
@@ -11,6 +12,7 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     QApplication::setOrganizationName("UNITEC-Programacion3");
     QApplication::setApplicationName("BrickBreaker");
+    Tema::cargarFuentePersonalizada();
 
     VentanaPrincipal ventana;
     ventana.show();

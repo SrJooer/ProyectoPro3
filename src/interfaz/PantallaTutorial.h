@@ -1,10 +1,10 @@
 #ifndef PANTALLATUTORIAL_H
 #define PANTALLATUTORIAL_H
 
-#include <QWidget>
+#include "PantallaBase.h"
 
 /** Explica los controles, los tipos de bloque y los power-ups. */
-class PantallaTutorial : public QWidget
+class PantallaTutorial : public PantallaBase
 {
     Q_OBJECT
 

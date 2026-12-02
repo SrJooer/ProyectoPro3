@@ -3,7 +3,6 @@
 #include "Tema.h"
 
 #include <QBrush>
-#include <QFont>
 #include <QGraphicsRectItem>
 #include <QGraphicsScene>
 #include <QGraphicsSimpleTextItem>
@@ -19,23 +18,23 @@ Hud::Hud(QGraphicsScene *escenaJuego, QObject *parent)
     : QObject(parent)
     , escena(escenaJuego)
 {
-    franja = escena->addRect(0, 0, Const::ANCHO, Const::ZONA_HUD, QPen(Tema::PARED, 1), QBrush(QColor("#12142A")));
+    franja = escena->addRect(0, 0, Const::ANCHO, Const::ZONA_HUD, QPen(Tema::PARED, 3), QBrush(Tema::FRANJA_HUD));
     franja->setZValue(50);
 
-    textoVidas = crearTexto(14, Tema::EXITO, 51);
-    textoNivel = crearTexto(14, Tema::ACENTO, 51);
-    textoPuntos = crearTexto(14, Qt::white, 51);
-    textoTiempo = crearTexto(12, Qt::white, 51);
-    textoEfectos = crearTexto(12, Tema::ACENTO, 51);
-    textoAviso = crearTexto(16, Tema::ACENTO, 60);
+    textoVidas = crearTexto(17, Tema::ROSA_CLARO, 51);
+    textoNivel = crearTexto(16, Tema::ACENTO, 51);
+    textoPuntos = crearTexto(17, Qt::white, 51);
+    textoTiempo = crearTexto(14, Qt::white, 51);
+    textoEfectos = crearTexto(13, Tema::ACENTO, 51);
+    textoAviso = crearTexto(19, Tema::ACENTO, 60);
     textoAviso->hide();
 
     velo = escena->addRect(0, Const::ZONA_HUD, Const::ANCHO, Const::ALTO - Const::ZONA_HUD,
-                           Qt::NoPen, QBrush(QColor(13, 13, 26, 215)));
+                           Qt::NoPen, QBrush(QColor(26, 15, 61, 215)));
     velo->setZValue(100);
     velo->hide();
-    textoTitulo = crearTexto(30, Tema::ACENTO, 101);
-    textoDetalle = crearTexto(16, Qt::white, 101);
+    textoTitulo = crearTexto(38, Tema::ACENTO, 101);
+    textoDetalle = crearTexto(18, Qt::white, 101);
     textoTitulo->hide();
     textoDetalle->hide();
 
@@ -56,10 +55,7 @@ Hud::~Hud()
 
 QGraphicsSimpleTextItem *Hud::crearTexto(int pixeles, const QColor &color, double z)
 {
-    QFont fuente("Consolas");
-    fuente.setPixelSize(pixeles);
-    fuente.setBold(true);
-    auto *texto = escena->addSimpleText("", fuente);
+    auto *texto = escena->addSimpleText("", Tema::fuenteJuego(pixeles));
     texto->setBrush(QBrush(color));
     texto->setZValue(z);
     return texto;
@@ -68,28 +64,29 @@ QGraphicsSimpleTextItem *Hud::crearTexto(int pixeles, const QColor &color, doubl
 void Hud::actualizar(int vidas, int nivel, const QString &nombreNivel,
                      int segundosRestantes, int puntos, int multiplicador)
 {
-    textoVidas->setText(QString("VIDAS %1").arg(vidas));
-    textoVidas->setPos(MARGEN, 5);
+    // Las vidas se muestran como corazones.
+    textoVidas->setText(QString("♥ ").repeated(vidas).trimmed());
+    textoVidas->setPos(MARGEN, 2);
 
-    textoNivel->setText(QString("NIVEL %1 - %2").arg(nivel).arg(nombreNivel.toUpper()));
-    textoNivel->setPos((Const::ANCHO - textoNivel->boundingRect().width()) / 2, 5);
+    textoNivel->setText(QString("Nivel %1 - %2").arg(nivel).arg(nombreNivel));
+    textoNivel->setPos((Const::ANCHO - textoNivel->boundingRect().width()) / 2, 2);
 
-    textoPuntos->setText(multiplicador > 1 ? QString("PUNTOS %1  x%2").arg(puntos).arg(multiplicador)
-                                           : QString("PUNTOS %1").arg(puntos));
-    textoPuntos->setPos(Const::ANCHO - MARGEN - textoPuntos->boundingRect().width(), 5);
+    textoPuntos->setText(multiplicador > 1 ? QString("Puntos %1  x%2").arg(puntos).arg(multiplicador)
+                                           : QString("Puntos %1").arg(puntos));
+    textoPuntos->setPos(Const::ANCHO - MARGEN - textoPuntos->boundingRect().width(), 2);
 
     const int minutos = segundosRestantes / 60;
     const int segundos = segundosRestantes % 60;
-    textoTiempo->setText(QString("TIEMPO %1:%2").arg(minutos, 2, 10, QChar('0')).arg(segundos, 2, 10, QChar('0')));
-    // El cronómetro se pone rojo cuando quedan menos de 20 segundos.
-    textoTiempo->setBrush(QBrush(segundosRestantes <= 20 ? Tema::ERROR_TEXTO : QColor(Qt::white)));
-    textoTiempo->setPos(MARGEN, 27);
+    textoTiempo->setText(QString("Tiempo %1:%2").arg(minutos, 2, 10, QChar('0')).arg(segundos, 2, 10, QChar('0')));
+    // El cronómetro se pone rosa cuando quedan menos de 20 segundos.
+    textoTiempo->setBrush(QBrush(segundosRestantes <= 20 ? Tema::ROSA_CLARO : QColor(Qt::white)));
+    textoTiempo->setPos(MARGEN, 25);
 }
 
 void Hud::mostrarEfectos(const QString &texto)
 {
     textoEfectos->setText(texto);
-    textoEfectos->setPos(Const::ANCHO - MARGEN - textoEfectos->boundingRect().width(), 27);
+    textoEfectos->setPos(Const::ANCHO - MARGEN - textoEfectos->boundingRect().width(), 26);
 }
 
 void Hud::mostrarAviso(const QString &texto, const QColor &color)
@@ -109,10 +106,9 @@ void Hud::ocultarAviso()
 void Hud::mostrarMensaje(const QString &titulo, const QString &detalle)
 {
     textoTitulo->setText(titulo);
-    textoTitulo->setPos((Const::ANCHO - textoTitulo->boundingRect().width()) / 2, 190);
+    textoTitulo->setPos((Const::ANCHO - textoTitulo->boundingRect().width()) / 2, 170);
     textoDetalle->setText(detalle);
-    // Cada línea del detalle se centra respecto al cartel completo.
-    textoDetalle->setPos((Const::ANCHO - textoDetalle->boundingRect().width()) / 2, 250);
+    textoDetalle->setPos((Const::ANCHO - textoDetalle->boundingRect().width()) / 2, 245);
     velo->show();
     textoTitulo->show();
     textoDetalle->show();

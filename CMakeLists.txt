@@ -34,6 +34,9 @@ qt_add_executable(BrickBreaker
     src/nucleo/TipoPowerUp.h
     src/nucleo/Niveles.h        src/nucleo/Niveles.cpp
     src/nucleo/Tema.h           src/nucleo/Tema.cpp
+    src/nucleo/Assets.h
+    src/nucleo/GestorImagenes.h   src/nucleo/GestorImagenes.cpp
+    src/nucleo/FondoDecorativo.h  src/nucleo/FondoDecorativo.cpp
 
     # Física (se ejecuta en un hilo secundario)
     src/fisica/Pelota.h         src/fisica/Pelota.cpp
@@ -47,6 +50,7 @@ qt_add_executable(BrickBreaker
     src/tablero/PowerUp.h           src/tablero/PowerUp.cpp
     src/tablero/GestorEfectos.h     src/tablero/GestorEfectos.cpp
     src/tablero/VistasMoviles.h     src/tablero/VistasMoviles.cpp
+    src/tablero/Sprite.h            src/tablero/Sprite.cpp
 
     # Audio
     src/audio/GestorAudio.h     src/audio/GestorAudio.cpp
@@ -64,6 +68,7 @@ qt_add_executable(BrickBreaker
     src/juego/Juego.h           src/juego/Juego.cpp
 
     # Pantallas de la aplicación
+    src/interfaz/PantallaBase.h         src/interfaz/PantallaBase.cpp
     src/interfaz/MenuPrincipal.h        src/interfaz/MenuPrincipal.cpp
     src/interfaz/PaginaInicioSesion.h   src/interfaz/PaginaInicioSesion.cpp
     src/interfaz/PaginaRegistro.h       src/interfaz/PaginaRegistro.cpp
@@ -79,18 +84,24 @@ target_include_directories(BrickBreaker PRIVATE ${CARPETAS_FUENTE})
 target_link_libraries(BrickBreaker PRIVATE Qt6::Widgets Qt6::Multimedia)
 set_target_properties(BrickBreaker PROPERTIES WIN32_EXECUTABLE ON)
 
-# La música NO va dentro del ejecutable (el .mp3 pesa decenas de MB y compilarlo como recurso
-# consumía varios GB de RAM). Se copia junto al .exe, en Recursos/Musica, después de compilar.
-set(CARPETA_MUSICA "${CMAKE_CURRENT_SOURCE_DIR}/Recursos/Musica")
+# La música y las imágenes NO van dentro del ejecutable (un .mp3 de decenas de MB compilado como
+# recurso consumía varios GB de RAM, y así las imágenes se pueden reemplazar sin recompilar).
+# Después de compilar se copian junto al .exe: Recursos/Musica, Recursos/Imagenes y Recursos/Fuentes.
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.26)
     set(COPIAR_CARPETA copy_directory_if_different)
 else()
     set(COPIAR_CARPETA copy_directory)
 endif()
-add_custom_command(TARGET BrickBreaker POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E ${COPIAR_CARPETA} "${CARPETA_MUSICA}" "$<TARGET_FILE_DIR:BrickBreaker>/Recursos/Musica"
-    COMMENT "Copiando la música junto al ejecutable")
+foreach(CARPETA Musica Imagenes Fuentes)
+    add_custom_command(TARGET BrickBreaker POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E ${COPIAR_CARPETA}
+                "${CMAKE_CURRENT_SOURCE_DIR}/Recursos/${CARPETA}"
+                "$<TARGET_FILE_DIR:BrickBreaker>/Recursos/${CARPETA}"
+        COMMENT "Copiando Recursos/${CARPETA} junto al ejecutable")
+endforeach()
 
-# Instalación (para armar el instalador): el ejecutable y la carpeta de música.
+# Instalación (para armar el instalador): el ejecutable y las carpetas de recursos.
 install(TARGETS BrickBreaker RUNTIME DESTINATION .)
-install(DIRECTORY "${CARPETA_MUSICA}" DESTINATION Recursos)
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/Recursos/Musica" DESTINATION Recursos)
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/Recursos/Imagenes" DESTINATION Recursos)
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/Recursos/Fuentes" DESTINATION Recursos)

@@ -17,16 +17,14 @@ QString cuadro(const QColor &color)
 }
 
 PantallaTutorial::PantallaTutorial(QWidget *parent)
-    : QWidget(parent)
+    : PantallaBase(parent)
 {
-    setFixedSize(Const::ANCHO, Const::ALTO);
-    Tema::aplicarFondo(this);
 
     const QString texto = QString(
         "<p style='color:%1;'><b>CONTROLES</b></p>"
         "<p>Mover la paleta: flechas, A / D o el ratón.<br>"
         "Lanzar la pelota o disparar el láser: Espacio o clic.<br>"
-        "Pausa: Esc.   Mostrar vectores de velocidad: V.<br>"
+        "Pausa: Esc.<br>"
         "En pausa: R reinicia el nivel, G guarda la partida, M vuelve al menú.</p>"
         "<p style='color:%1;'><b>BLOQUES</b></p>"
         "<p>%2 Simple: 1 golpe.<br>"
@@ -39,18 +37,18 @@ PantallaTutorial::PantallaTutorial(QWidget *parent)
         "<p>Cada nivel tiene un límite de tiempo. Si sobran segundos, ganas puntos extra.<br>"
         "Nivel 3: las filas se mueven y la pelota acelera con el tiempo.</p>")
         .arg(Tema::ACENTO.name(),
-             cuadro(Tema::BLOQUE_SIMPLE),
+             cuadro(Tema::BLOQUE_SIMPLE_FILAS[0]),
              cuadro(Tema::BLOQUE_REFORZADO[2]), cuadro(Tema::BLOQUE_REFORZADO[1]), cuadro(Tema::BLOQUE_REFORZADO[0]),
              cuadro(Tema::BLOQUE_INDESTRUCTIBLE_BORDE),
-             cuadro(Tema::EXITO), cuadro(Tema::ROJO_CLARO), cuadro(QColor("#8ECAE6")))
+             cuadro(Tema::EXITO), cuadro(Tema::ROSA_CLARO), cuadro(QColor("#8ECAE6")))
         .arg(cuadro(Tema::ACENTO), cuadro(QColor("#FFB703")), cuadro(Tema::VERDE_AGUA_CLARO), cuadro(QColor("#F4A261")));
 
     auto *contenido = new QLabel(texto, this);
     contenido->setTextFormat(Qt::RichText);
     contenido->setWordWrap(true);
-    contenido->setStyleSheet(QString("color: white; %1").arg(Tema::fuenteMono(14, false)));
+    contenido->setStyleSheet(QString("color: white; %1").arg(Tema::fuenteCss(14, false)));
 
-    QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::GRIS, Tema::GRIS_CLARO, 200, 44, 17);
+    QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::MORADO, Tema::MORADO_CLARO, 200, 44, 17);
 
     auto *columna = new QVBoxLayout(this);
     columna->setContentsMargins(60, 26, 60, 26);

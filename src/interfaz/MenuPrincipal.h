@@ -1,10 +1,10 @@
 #ifndef MENUPRINCIPAL_H
 #define MENUPRINCIPAL_H
 
-#include <QWidget>
+#include "PantallaBase.h"
 
 /** Pantalla de bienvenida: iniciar sesión, registrarse, ajustes o salir. */
-class MenuPrincipal : public QWidget
+class MenuPrincipal : public PantallaBase
 {
     Q_OBJECT
 

@@ -258,7 +258,7 @@ void MotorFisica::publicarResultado(const ResultadoChoque &resultado)
 void MotorFisica::publicarEstado()
 {
     pelotas.paraCada([this](Pelota *pelota) {
-        emit pelotaMovida(pelota->id(), pelota->x(), pelota->y(), pelota->vx(), pelota->vy());
+        emit pelotaMovida(pelota->id(), pelota->x(), pelota->y());
     });
     proyectiles.paraCada([this](Proyectil *proyectil) {
         emit proyectilMovido(proyectil->id(), proyectil->x(), proyectil->y());

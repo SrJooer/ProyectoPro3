@@ -4,12 +4,12 @@
 #include "Niveles.h"
 
 #include <QString>
-#include <QWidget>
+#include "PantallaBase.h"
 
 class QLabel;
 
 /** Selector de niveles: muestra los 3 niveles con su descripción y los récords del jugador. */
-class PantallaNiveles : public QWidget
+class PantallaNiveles : public PantallaBase
 {
     Q_OBJECT
 

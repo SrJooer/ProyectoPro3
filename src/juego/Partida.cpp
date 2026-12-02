@@ -279,11 +279,6 @@ void Partida::alternarPausa()
     }
 }
 
-void Partida::alternarVectores()
-{
-    vectoresVisibles = !vectoresVisibles;
-    vistasPelotas.paraCada([this](VistaPelota *vista) { vista->mostrarVector(vectoresVisibles); });
-}
 
 void Partida::moverPaletaIzquierda(bool activa) { paleta->ordenarIzquierda(activa); }
 void Partida::moverPaletaDerecha(bool activa) { paleta->ordenarDerecha(activa); }
@@ -328,7 +323,7 @@ void Partida::actualizar()
         motor->actualizarPaleta(paleta->rect());
 
     if (estadoActual == Estado::Esperando && pelotaPegada) {
-        pelotaPegada->colocar(paleta->centroX(), paleta->arriba() - Const::PELOTA_RADIO - 1, 0, 0);
+        pelotaPegada->colocar(paleta->centroX(), paleta->arriba() - Const::PELOTA_RADIO - 1);
     } else if (estadoActual == Estado::Jugando) {
         segundosRestantes -= dt;
         segundosUsados += dt;
@@ -450,7 +445,6 @@ VistaPelota *Partida::buscarVistaPelota(int id) const
 void Partida::crearVistaPelota(int id)
 {
     VistaPelota *vista = new VistaPelota(id, escena);
-    vista->mostrarVector(vectoresVisibles);
     vistasPelotas.encolar(vista);
 }
 
@@ -509,7 +503,7 @@ void Partida::vaciarVistasYPowerUps()
 // Señales del hilo de física (se ejecutan en el hilo principal)
 // =============================================================================
 
-void Partida::alMoverPelota(int id, double x, double y, double vx, double vy)
+void Partida::alMoverPelota(int id, double x, double y)
 {
     if (!nivelActivo)
         return;
@@ -518,7 +512,7 @@ void Partida::alMoverPelota(int id, double x, double y, double vx, double vy)
         crearVistaPelota(id);
         vista = buscarVistaPelota(id);
     }
-    vista->colocar(x, y, vx, vy);
+    vista->colocar(x, y);
 }
 
 void Partida::alPerderPelota(int id)
@@ -570,7 +564,7 @@ void Partida::alGolpearBloque(int fila, int columna, int golpesRestantes)
 {
     if (!nivelActivo || !matriz)
         return;
-    matriz->actualizarColor(fila, columna, golpesRestantes);
+    matriz->actualizarAspecto(fila, columna, golpesRestantes);
     sumarPuntos(Const::PUNTOS_GOLPE_REFORZADO);
 }
 

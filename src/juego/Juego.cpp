@@ -1,17 +1,23 @@
 #include "Juego.h"
+#include "Assets.h"
 #include "Constantes.h"
+#include "GestorImagenes.h"
 #include "Hud.h"
 #include "Partida.h"
 #include "Tema.h"
 
-#include <QBrush>
+#include <QGraphicsLineItem>
 #include <QGraphicsScene>
 #include <QKeyEvent>
 #include <QMouseEvent>
+#include <QPainter>
 #include <QPen>
+#include <QShowEvent>
+#include <QTimer>
 
 Juego::Juego(GestorAudio *audio, QWidget *parent)
     : QGraphicsView(parent)
+    , burbujas(14, QSizeF(Const::ANCHO, Const::ALTO), 45)
 {
     escena = new QGraphicsScene(0, 0, Const::ANCHO, Const::ALTO, this);
     setScene(escena);
@@ -20,18 +26,26 @@ Juego::Juego(GestorAudio *audio, QWidget *parent)
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setRenderHint(QPainter::Antialiasing);
+    setRenderHint(QPainter::SmoothPixmapTransform);
     setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
     viewport()->setMouseTracking(true);
 
-    dibujarEscenario();
+    dibujarParedes();
     hud = new Hud(escena, this);
     partida = new Partida(escena, hud, audio, this);
 
     connect(partida, &Partida::nivelCompletado, this, &Juego::nivelCompletado);
     connect(partida, &Partida::juegoCompletado, this, &Juego::juegoCompletado);
     connect(partida, &Partida::partidaPerdida, this, &Juego::partidaPerdida);
+
+    // El fondo de burbujas se anima solo mientras el juego es visible.
+    animacionFondo = new QTimer(this);
+    connect(animacionFondo, &QTimer::timeout, this, [this]() {
+        burbujas.avanzar(cronometroFondo.restart() / 1000.0);
+        viewport()->update();
+    });
 }
 
 Juego::~Juego()
@@ -47,13 +61,48 @@ Juego::~Juego()
     escena = nullptr;
 }
 
-/** Fondo y las tres paredes del área de juego (izquierda, derecha y techo bajo el HUD). */
-void Juego::dibujarEscenario()
+/** Paredes laterales del área de juego (el techo es la franja del marcador). */
+void Juego::dibujarParedes()
 {
-    escena->setBackgroundBrush(QBrush(Tema::FONDO));
-    const QPen pared(Tema::PARED, 2);
-    escena->addLine(1, Const::ZONA_HUD, 1, Const::ALTO, pared);
-    escena->addLine(Const::ANCHO - 1, Const::ZONA_HUD, Const::ANCHO - 1, Const::ALTO, pared);
+    const QPen pared(Tema::PARED, 4);
+    escena->addLine(2, Const::ZONA_HUD, 2, Const::ALTO, pared)->setZValue(5);
+    escena->addLine(Const::ANCHO - 2, Const::ZONA_HUD, Const::ANCHO - 2, Const::ALTO, pared)->setZValue(5);
+}
+
+/** Imagen de fondo del nivel actual: la propia del nivel, o la general del juego. */
+const char *Juego::fondoDelNivel() const
+{
+    const int indice = partida ? partida->nivel() - 1 : -1;
+    if (indice >= 0 && indice < 3 && GestorImagenes::existe(Assets::FONDO_NIVEL[indice]))
+        return Assets::FONDO_NIVEL[indice];
+    return Assets::FONDO_JUEGO;
+}
+
+/** Con imagen de fondo se dibuja esa imagen; si no, color liso con burbujas de colores. */
+void Juego::drawBackground(QPainter *pintor, const QRectF &)
+{
+    const QRectF escenaCompleta = sceneRect();
+    const QPixmap imagen = GestorImagenes::cargar(fondoDelNivel());
+    if (!imagen.isNull()) {
+        pintor->setRenderHint(QPainter::SmoothPixmapTransform);
+        pintor->drawPixmap(escenaCompleta, imagen, QRectF(imagen.rect()));
+        return;
+    }
+    pintor->fillRect(escenaCompleta, Tema::FONDO);
+    burbujas.dibujar(pintor);
+}
+
+void Juego::showEvent(QShowEvent *evento)
+{
+    QGraphicsView::showEvent(evento);
+    cronometroFondo.start();
+    animacionFondo->start(33);
+}
+
+void Juego::hideEvent(QHideEvent *evento)
+{
+    QGraphicsView::hideEvent(evento);
+    animacionFondo->stop();
 }
 
 void Juego::iniciarNivel(int numeroNivel)
@@ -101,9 +150,6 @@ void Juego::keyPressEvent(QKeyEvent *evento)
     case Qt::Key_Escape:
     case Qt::Key_P:
         partida->alternarPausa();
-        break;
-    case Qt::Key_V:
-        partida->alternarVectores();
         break;
     case Qt::Key_R:
         if (estado == Partida::Estado::Pausa || estado == Partida::Estado::Derrota)

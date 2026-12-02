@@ -19,10 +19,8 @@ QString formatearTiempo(int segundos)
 }
 
 PantallaNiveles::PantallaNiveles(QWidget *parent)
-    : QWidget(parent)
+    : PantallaBase(parent)
 {
-    setFixedSize(Const::ANCHO, Const::ALTO);
-    Tema::aplicarFondo(this);
 
     auto *columna = new QVBoxLayout(this);
     columna->setContentsMargins(60, 30, 60, 30);
@@ -30,8 +28,8 @@ PantallaNiveles::PantallaNiveles(QWidget *parent)
     columna->addWidget(Tema::crearTitulo(this, "ELIGE UN NIVEL", 34));
     columna->addSpacing(10);
 
-    const QColor colores[Niveles::TOTAL] = {Tema::VERDE_AGUA, Tema::AZUL, Tema::ROJO};
-    const QColor coloresClaros[Niveles::TOTAL] = {Tema::VERDE_AGUA_CLARO, Tema::AZUL_CLARO, Tema::ROJO_CLARO};
+    const QColor colores[Niveles::TOTAL] = {Tema::VERDE_AGUA, Tema::AZUL, Tema::ROSA};
+    const QColor coloresClaros[Niveles::TOTAL] = {Tema::VERDE_AGUA_CLARO, Tema::AZUL_CLARO, Tema::ROSA_CLARO};
 
     for (int i = 0; i < Niveles::TOTAL; ++i) {
         const Niveles::ConfiguracionNivel &nivel = Niveles::configuracion(i + 1);
@@ -47,14 +45,14 @@ PantallaNiveles::PantallaNiveles(QWidget *parent)
         auto *textos = new QVBoxLayout();
         auto *nombre = new QLabel(QString::fromUtf8(nivel.nombre), panel);
         nombre->setStyleSheet(QString("color: %1; %2 border: none; background: transparent;")
-                                  .arg(Tema::ACENTO.name(), Tema::fuenteMono(17)));
+                                  .arg(Tema::ACENTO.name(), Tema::fuenteCss(17)));
         auto *descripcion = new QLabel(QString::fromUtf8(nivel.descripcion), panel);
         descripcion->setWordWrap(true);
         descripcion->setStyleSheet(QString("color: white; %1 border: none; background: transparent;")
-                                       .arg(Tema::fuenteMono(13, false)));
+                                       .arg(Tema::fuenteCss(13, false)));
         etiquetasRecord[i] = new QLabel(panel);
         etiquetasRecord[i]->setStyleSheet(QString("color: %1; %2 border: none; background: transparent;")
-                                              .arg(Tema::EXITO.name(), Tema::fuenteMono(13, false)));
+                                              .arg(Tema::EXITO.name(), Tema::fuenteCss(13, false)));
         textos->addWidget(nombre);
         textos->addWidget(descripcion);
         textos->addWidget(etiquetasRecord[i]);
@@ -68,7 +66,7 @@ PantallaNiveles::PantallaNiveles(QWidget *parent)
     }
 
     columna->addStretch();
-    QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::GRIS, Tema::GRIS_CLARO, 200, 44, 17);
+    QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::MORADO, Tema::MORADO_CLARO, 200, 44, 17);
     columna->addWidget(botonVolver, 0, Qt::AlignCenter);
     connect(botonVolver, &QPushButton::clicked, this, &PantallaNiveles::volverPresionado);
 }

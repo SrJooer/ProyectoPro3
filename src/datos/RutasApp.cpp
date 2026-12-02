@@ -23,9 +23,24 @@ QString archivoDatos(const QString &nombre)
     return destino;
 }
 
+QString carpetaRecursos()
+{
+    return QDir(QCoreApplication::applicationDirPath()).filePath("Recursos");
+}
+
+QString carpetaImagenes()
+{
+    return QDir(carpetaRecursos()).filePath("Imagenes");
+}
+
+QString carpetaFuentes()
+{
+    return QDir(carpetaRecursos()).filePath("Fuentes");
+}
+
 QString carpetaMusica()
 {
-    return QDir(QCoreApplication::applicationDirPath()).filePath("Recursos/Musica");
+    return QDir(carpetaRecursos()).filePath("Musica");
 }
 
 }

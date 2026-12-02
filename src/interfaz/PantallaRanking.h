@@ -1,13 +1,13 @@
 #ifndef PANTALLARANKING_H
 #define PANTALLARANKING_H
 
-#include <QWidget>
+#include "PantallaBase.h"
 
 class QLabel;
 class QTableWidget;
 
 /** Tabla de posiciones: los mejores puntajes y los mejores tiempos de cada nivel. */
-class PantallaRanking : public QWidget
+class PantallaRanking : public PantallaBase
 {
     Q_OBJECT
 

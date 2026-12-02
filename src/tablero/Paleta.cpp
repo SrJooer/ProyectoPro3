@@ -1,11 +1,10 @@
 #include "Paleta.h"
+#include "Assets.h"
 #include "Constantes.h"
+#include "Sprite.h"
 #include "Tema.h"
 
-#include <QBrush>
-#include <QGraphicsRectItem>
 #include <QGraphicsScene>
-#include <QPen>
 
 #include <algorithm>
 
@@ -13,9 +12,10 @@ Paleta::Paleta(QGraphicsScene *escenaJuego)
     : escena(escenaJuego)
     , ancho(Const::PALETA_ANCHO)
 {
-    item = new QGraphicsRectItem(0, 0, ancho, Const::PALETA_ALTO);
-    item->setBrush(QBrush(Tema::PALETA));
-    item->setPen(Qt::NoPen);
+    item = new Sprite(QRectF(0, 0, ancho, Const::PALETA_ALTO), Sprite::Forma::Redondeado, Tema::PALETA);
+    item->setRadioEsquinas(Const::PALETA_ALTO / 2);
+    item->setBorde(Tema::PALETA_BORDE, 2);
+    item->setImagen(Assets::PALETA);
     item->setZValue(10);
     escena->addItem(item);
     centrarEn(Const::ANCHO / 2.0);
@@ -46,7 +46,7 @@ void Paleta::fijarAncho(double nuevoAncho)
 {
     const double centro = centroX();
     ancho = std::clamp(nuevoAncho, Const::PALETA_ANCHO_MIN, Const::PALETA_ANCHO_MAX);
-    item->setRect(0, 0, ancho, Const::PALETA_ALTO);
+    item->setArea(QRectF(0, 0, ancho, Const::PALETA_ALTO));
     centrarEn(centro);
 }
 

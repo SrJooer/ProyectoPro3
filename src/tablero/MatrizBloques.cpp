@@ -1,13 +1,12 @@
 #include "MatrizBloques.h"
+#include "Assets.h"
 #include "Pelota.h"
 #include "Proyectil.h"
+#include "Sprite.h"
 #include "Tema.h"
 #include "TipoPowerUp.h"
 
-#include <QBrush>
-#include <QGraphicsRectItem>
 #include <QGraphicsScene>
-#include <QPen>
 #include <QRandomGenerator>
 
 #include <algorithm>
@@ -34,7 +33,8 @@ void decodificar(int codigo, TipoBloque &tipo, int &golpes)
     }
 }
 
-QColor colorDe(TipoBloque tipoOriginal, int golpesRestantes)
+/** Color por defecto de un bloque: los simples cambian de color por fila; los reforzados, según el daño. */
+QColor colorDe(TipoBloque tipoOriginal, int golpesRestantes, int fila)
 {
     if (tipoOriginal == TipoBloque::Reforzado) {
         const int indice = std::clamp(golpesRestantes, 1, 3) - 1;
@@ -42,7 +42,17 @@ QColor colorDe(TipoBloque tipoOriginal, int golpesRestantes)
     }
     if (tipoOriginal == TipoBloque::Indestructible)
         return Tema::BLOQUE_INDESTRUCTIBLE;
-    return Tema::BLOQUE_SIMPLE;
+    return Tema::BLOQUE_SIMPLE_FILAS[fila % 5];
+}
+
+/** Imagen opcional de un bloque (Assets.h); nullptr si ese tipo no tiene. */
+const char *imagenDe(TipoBloque tipoOriginal, int golpesRestantes)
+{
+    if (tipoOriginal == TipoBloque::Reforzado)
+        return Assets::BLOQUE_REFORZADO[std::clamp(golpesRestantes, 1, 3) - 1];
+    if (tipoOriginal == TipoBloque::Indestructible)
+        return Assets::BLOQUE_INDESTRUCTIBLE;
+    return Assets::BLOQUE_SIMPLE;
 }
 
 } // namespace
@@ -119,12 +129,11 @@ int MatrizBloques::elegirPremio(unsigned powerUpsPermitidos) const
 void MatrizBloques::crearItemGrafico(int fila, int columna)
 {
     Bloque &bloque = matriz[fila][columna];
-    bloque.item = new QGraphicsRectItem(rectBase(fila, columna));
-    bloque.item->setBrush(QBrush(colorDe(bloque.tipoOriginal, bloque.golpesRestantes)));
+    bloque.item = new Sprite(rectBase(fila, columna), Sprite::Forma::Redondeado,
+                             colorDe(bloque.tipoOriginal, bloque.golpesRestantes, fila));
     if (bloque.tipoOriginal == TipoBloque::Indestructible)
-        bloque.item->setPen(QPen(Tema::BLOQUE_INDESTRUCTIBLE_BORDE, 2));
-    else
-        bloque.item->setPen(Qt::NoPen);
+        bloque.item->setBorde(Tema::BLOQUE_INDESTRUCTIBLE_BORDE, 2);
+    bloque.item->setImagen(imagenDe(bloque.tipoOriginal, bloque.golpesRestantes));
     escena->addItem(bloque.item);
     ++items;
 }
@@ -232,11 +241,14 @@ void MatrizBloques::exportarEstado(int tipos[Const::FILAS][Const::COLUMNAS],
 // Vista (hilo principal)
 // =============================================================================
 
-void MatrizBloques::actualizarColor(int fila, int columna, int golpesRestantes)
+/** Cambia el aspecto de un bloque dañado (tono de color o imagen según los golpes que le quedan). */
+void MatrizBloques::actualizarAspecto(int fila, int columna, int golpesRestantes)
 {
     Bloque &bloque = matriz[fila][columna];
-    if (bloque.item)
-        bloque.item->setBrush(QBrush(colorDe(bloque.tipoOriginal, golpesRestantes)));
+    if (!bloque.item)
+        return;
+    bloque.item->setRelleno(colorDe(bloque.tipoOriginal, golpesRestantes, fila));
+    bloque.item->setImagen(imagenDe(bloque.tipoOriginal, golpesRestantes));
 }
 
 /** Liberación individual: elimina SOLO el objeto gráfico de una celda y deja el resto de la matriz intacta. */

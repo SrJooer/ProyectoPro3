@@ -13,7 +13,7 @@ La música (`Musica BrickBreaker.mp3`, 70 MB) estaba dentro de `recursos.qrc`. Q
 (`qrc_recursos.cpp`) y ese archivo salía de **346 MB de código fuente**; el compilador y el analizador de código de Qt Creator
 tenían que cargar 70 millones de elementos en memoria.
 
-**Solución:** la música ya no se incrusta. Vive en `Recursos/Musica/` y CMake la copia junto al `.exe` al compilar.
+**Solución:** la música ya no se incrusta. Vive en `Recursos/Musica/` y CMake la copia junto al `.exe` al compilar (igual que las imágenes y fuentes).
 `recursos.qrc` solo contiene los efectos de sonido (12 archivos, 196 KB en total). Resultado: el proceso del compilador más pesado usa unos 300 MB.
 
 ## Controles
@@ -22,7 +22,6 @@ tenían que cargar 70 millones de elementos en memoria.
 | Mover la paleta | Flechas, A / D o ratón |
 | Lanzar la pelota, disparar el láser o pasar de nivel | Espacio o clic |
 | Pausa | Esc o P |
-| Mostrar / ocultar el vector velocidad de las pelotas | V |
 | En pausa o al terminar: reiniciar nivel / guardar / menú | R / G / M |
 
 ## Niveles
@@ -39,20 +38,35 @@ Los diseños están en `src/nucleo/Niveles.cpp` como matrices fáciles de editar
 Alargar paleta · reducir paleta · pelotas extra · láser temporal · puntos x2 · vida extra · velocidad extra.
 Los efectos temporales duran 12 s (`Const::DURACION_EFECTO`).
 
+## Cambiar los gráficos por imágenes (assets)
+El juego se ve con formas y colores por defecto (tema alegre, fuente Comic Sans MS y fondo de burbujas animadas),
+pero está preparado para reemplazar **cada objeto por una imagen** sin tocar el código:
+
+1. Abre `src/nucleo/Assets.h`: ahí está **una constante por imagen** con su dirección y, en comentarios, la resolución y proporción recomendadas.
+2. Guarda tu imagen en `Recursos/Imagenes/` con ese nombre (la lista completa está en `Recursos/Imagenes/LEEME.txt`) y vuelve a compilar.
+3. **Si la imagen no existe o no se puede abrir, el juego sigue dibujando el gráfico por defecto**, objeto por objeto.
+
+Se pueden reemplazar: fondo de los menús, fondo del juego (y uno por nivel), logo del título, botones (normal / encima / presionado),
+pelota, paleta, bloques (simple, reforzado en sus 3 estados, metálico), láser y los 7 power-ups. La fuente se cambia con `Recursos/Fuentes/juego.ttf`.
+Las direcciones pueden ser relativas a `Recursos/Imagenes/`, absolutas (`C:/...`) o de recurso (`qrc:/...`).
+
+Clases involucradas: `Assets.h` (direcciones), `GestorImagenes` (carga con caché y sin errores), `Sprite` (objeto del juego con imagen o forma por defecto),
+`PantallaBase` y `FondoDecorativo` (fondos de las pantallas), `Tema` (colores, fuente, botones y títulos).
+
 ## Cómo está organizado el código
 ```
 main.cpp                      solo crea la aplicación y la ventana
 src/
   estructuras/  Cola.h  Pila.h                  estructuras de datos hechas a mano con punteros
-  nucleo/       Constantes.h  Niveles  Tema  TipoPowerUp.h
+  nucleo/       Constantes.h  Niveles  Tema  Assets.h  GestorImagenes  FondoDecorativo  TipoPowerUp.h
   fisica/       Pelota  Proyectil  MotorFisica  (se ejecuta en un hilo aparte)
-  tablero/      Bloque  MatrizBloques  Paleta  PowerUp  GestorEfectos  VistasMoviles
+  tablero/      Bloque  MatrizBloques  Paleta  PowerUp  GestorEfectos  VistasMoviles  Sprite
   audio/        GestorAudio                     música, efectos y "ducking"
   datos/        GestorUsuarios  GestorPuntajes  GestorPartidas  Ajustes  RutasApp
   juego/        Partida  Juego  Hud
-  interfaz/     VentanaPrincipal  MenuPrincipal  PaginaInicioSesion  PaginaRegistro
+  interfaz/     VentanaPrincipal  PantallaBase  MenuPrincipal  PaginaInicioSesion  PaginaRegistro
                 MenuJuego  PantallaNiveles  PantallaRanking  PantallaTutorial  PantallaAjustes
-Recursos/       Musica/ (se copia junto al .exe)   Sonidos/ (se incrustan)
+Recursos/       Musica/ Imagenes/ Fuentes/ (se copian junto al .exe)   Sonidos/ (se incrustan)
 herramientas/   generar_sonidos.py              crea los .wav por síntesis
 ```
 

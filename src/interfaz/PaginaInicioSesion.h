@@ -3,13 +3,13 @@
 
 #include "GestorUsuarios.h"
 
-#include <QWidget>
+#include "PantallaBase.h"
 
 class QLabel;
 class QLineEdit;
 
 /** Formulario de inicio de sesión. Valida las credenciales con GestorUsuarios. */
-class PaginaInicioSesion : public QWidget
+class PaginaInicioSesion : public PantallaBase
 {
     Q_OBJECT
 

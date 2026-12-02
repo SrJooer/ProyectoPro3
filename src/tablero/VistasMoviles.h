@@ -1,15 +1,13 @@
 #ifndef VISTASMOVILES_H
 #define VISTASMOVILES_H
 
-class QGraphicsEllipseItem;
-class QGraphicsLineItem;
-class QGraphicsRectItem;
 class QGraphicsScene;
+class Sprite;
 
 /**
- * Dibujo de una pelota (círculo + línea del vector velocidad). La pelota REAL
- * (posición y velocidad) vive en el hilo de física; esta clase solo la muestra,
- * y solo se toca desde el hilo principal.
+ * Dibujo de una pelota. La pelota REAL (posición y velocidad) vive en el hilo de
+ * física; esta clase solo la muestra, y solo se toca desde el hilo principal.
+ * Se dibuja con la imagen Assets::PELOTA si existe, o como un círculo por defecto.
  */
 class VistaPelota
 {
@@ -21,21 +19,19 @@ public:
     VistaPelota &operator=(const VistaPelota &) = delete;
 
     int id() const { return identificador; }
-    void colocar(double x, double y, double vx, double vy);
-    void mostrarVector(bool visible);
+    void colocar(double x, double y);
 
     static int vivas() { return contador; }
 
 private:
     int identificador;
     QGraphicsScene *escena;
-    QGraphicsEllipseItem *circulo = nullptr;
-    QGraphicsLineItem *lineaVector = nullptr;
+    Sprite *circulo = nullptr;
 
     static int contador;
 };
 
-/** Dibujo de un proyectil láser (rectángulo fino). */
+/** Dibujo de un proyectil láser (imagen Assets::LASER o un rectángulo fino). */
 class VistaProyectil
 {
 public:
@@ -53,7 +49,7 @@ public:
 private:
     int identificador;
     QGraphicsScene *escena;
-    QGraphicsRectItem *rectangulo = nullptr;
+    Sprite *rectangulo = nullptr;
 
     static int contador;
 };

@@ -3,13 +3,13 @@
 
 #include "GestorUsuarios.h"
 
-#include <QWidget>
+#include "PantallaBase.h"
 
 class QLabel;
 class QPushButton;
 
 /** Menú del jugador con sesión iniciada: jugar, continuar, ranking, tutorial y ajustes. */
-class MenuJuego : public QWidget
+class MenuJuego : public PantallaBase
 {
     Q_OBJECT
 

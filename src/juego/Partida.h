@@ -50,7 +50,6 @@ public:
     void detener();                       // libera todo (al volver al menú)
     void accionPrincipal();               // lanzar pelota / disparar láser / pasar de nivel
     void alternarPausa();
-    void alternarVectores();
     PartidaGuardada capturarEstado();
 
     // ---- Entrada de la paleta -------------------------------------------------
@@ -75,7 +74,7 @@ private slots:
     void actualizar();
 
     // Señales del hilo de física (llegan al hilo principal).
-    void alMoverPelota(int id, double x, double y, double vx, double vy);
+    void alMoverPelota(int id, double x, double y);
     void alPerderPelota(int id);
     void alQuedarseSinPelotas();
     void alMoverProyectil(int id, double x, double y);
@@ -137,7 +136,6 @@ private:
     Estado estadoActual = Estado::Inactiva;
     Estado estadoAntesDePausa = Estado::Esperando;
     bool nivelActivo = false;               // false = se ignoran las señales atrasadas del motor
-    bool vectoresVisibles = true;
 
     int nivelActual = 1;
     int varianteActual = 0;

@@ -3,7 +3,7 @@
 
 #include <QRectF>
 
-class QGraphicsRectItem;
+class Sprite;
 class QGraphicsScene;
 
 /**
@@ -32,7 +32,7 @@ public:
 
 private:
     QGraphicsScene *escena;
-    QGraphicsRectItem *item = nullptr;
+    Sprite *item = nullptr;
     double posicionX = 0;
     double ancho;
     bool moviendoIzquierda = false;

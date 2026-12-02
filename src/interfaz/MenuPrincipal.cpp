@@ -8,26 +8,24 @@
 #include <QVBoxLayout>
 
 MenuPrincipal::MenuPrincipal(QWidget *parent)
-    : QWidget(parent)
+    : PantallaBase(parent)
 {
-    setFixedSize(Const::ANCHO, Const::ALTO);
-    Tema::aplicarFondo(this);
 
     auto *columna = new QVBoxLayout();
     columna->setAlignment(Qt::AlignCenter);
     columna->setSpacing(18);
 
-    QPushButton *botonIniciar = Tema::crearBoton(this, "INICIAR SESIÓN", Tema::ROJO, Tema::ROJO_CLARO, 260, 54);
+    QPushButton *botonIniciar = Tema::crearBoton(this, "INICIAR SESIÓN", Tema::ROSA, Tema::ROSA_CLARO, 260, 54);
     QPushButton *botonRegistrar = Tema::crearBoton(this, "REGISTRARSE", Tema::AZUL, Tema::AZUL_CLARO, 260, 54);
-    QPushButton *botonSalir = Tema::crearBoton(this, "SALIR", Tema::GRIS, Tema::GRIS_CLARO, 260, 54);
+    QPushButton *botonSalir = Tema::crearBoton(this, "SALIR", Tema::MORADO, Tema::MORADO_CLARO, 260, 54);
 
-    columna->addWidget(Tema::crearTitulo(this, "BRICK BREAKER", 44));
+    columna->addWidget(Tema::crearLogo(this, "BRICK BREAKER", 56));
     columna->addSpacing(20);
     columna->addWidget(botonIniciar, 0, Qt::AlignCenter);
     columna->addWidget(botonRegistrar, 0, Qt::AlignCenter);
     columna->addWidget(botonSalir, 0, Qt::AlignCenter);
 
-    QPushButton *botonAjustes = Tema::crearBoton(this, "AJUSTES", QColor("#1E2235"), QColor("#323856"), 130, 40, 15);
+    QPushButton *botonAjustes = Tema::crearBoton(this, "AJUSTES", Tema::AZUL, Tema::AZUL_CLARO, 130, 40, 15);
     auto *barraInferior = new QHBoxLayout();
     barraInferior->addStretch();
     barraInferior->addWidget(botonAjustes);

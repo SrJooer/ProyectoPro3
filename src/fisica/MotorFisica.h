@@ -56,7 +56,7 @@ public slots:
     void iniciar();
 
 signals:
-    void pelotaMovida(int id, double x, double y, double vx, double vy);
+    void pelotaMovida(int id, double x, double y);
     void pelotaPerdida(int id);
     void sinPelotas();
     void proyectilMovido(int id, double x, double y);

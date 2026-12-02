@@ -8,10 +8,8 @@
 #include <QVBoxLayout>
 
 PaginaInicioSesion::PaginaInicioSesion(QWidget *parent)
-    : QWidget(parent)
+    : PantallaBase(parent)
 {
-    setFixedSize(Const::ANCHO, Const::ALTO);
-    Tema::aplicarFondo(this);
 
     auto *columna = new QVBoxLayout(this);
     columna->setAlignment(Qt::AlignCenter);
@@ -34,8 +32,8 @@ PaginaInicioSesion::PaginaInicioSesion(QWidget *parent)
     etiquetaEstado->setWordWrap(true);
     etiquetaEstado->setStyleSheet(Tema::estiloMensaje(Tema::ERROR_TEXTO));
 
-    QPushButton *botonEntrar = Tema::crearBoton(this, "ENTRAR", Tema::ROJO, Tema::ROJO_CLARO, 300, 50, 18);
-    QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::GRIS, Tema::GRIS_CLARO, 300, 46, 18);
+    QPushButton *botonEntrar = Tema::crearBoton(this, "ENTRAR", Tema::ROSA, Tema::ROSA_CLARO, 300, 50, 18);
+    QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::MORADO, Tema::MORADO_CLARO, 300, 46, 18);
 
     columna->addWidget(Tema::crearTitulo(this, "INICIAR SESIÓN"));
     columna->addSpacing(14);

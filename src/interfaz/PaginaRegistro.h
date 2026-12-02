@@ -1,13 +1,13 @@
 #ifndef PAGINAREGISTRO_H
 #define PAGINAREGISTRO_H
 
-#include <QWidget>
+#include "PantallaBase.h"
 
 class QLabel;
 class QLineEdit;
 
 /** Formulario para crear una cuenta nueva. */
-class PaginaRegistro : public QWidget
+class PaginaRegistro : public PantallaBase
 {
     Q_OBJECT
 

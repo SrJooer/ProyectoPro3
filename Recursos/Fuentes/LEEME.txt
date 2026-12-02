@@ -1,0 +1,6 @@
+FUENTE DE LETRA (opcional)
+==========================
+Si guardas aqui un archivo llamado  juego.ttf  (o .otf cambiando el nombre en src/nucleo/Assets.h),
+el juego lo usara para todos los textos. Si no existe, usa Comic Sans MS (viene con Windows).
+Usa una fuente con licencia libre (por ejemplo, de Google Fonts: Fredoka, Baloo 2, Bubblegum Sans) y
+cita la fuente en el informe.

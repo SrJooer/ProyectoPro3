@@ -9,10 +9,8 @@
 #include <QVBoxLayout>
 
 PaginaRegistro::PaginaRegistro(QWidget *parent)
-    : QWidget(parent)
+    : PantallaBase(parent)
 {
-    setFixedSize(Const::ANCHO, Const::ALTO);
-    Tema::aplicarFondo(this);
 
     auto *columna = new QVBoxLayout(this);
     columna->setAlignment(Qt::AlignCenter);
@@ -35,7 +33,7 @@ PaginaRegistro::PaginaRegistro(QWidget *parent)
     etiquetaEstado->setWordWrap(true);
 
     QPushButton *botonCrear = Tema::crearBoton(this, "CREAR CUENTA", Tema::AZUL, Tema::AZUL_CLARO, 300, 50, 18);
-    QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::GRIS, Tema::GRIS_CLARO, 300, 46, 18);
+    QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::MORADO, Tema::MORADO_CLARO, 300, 46, 18);
 
     columna->addWidget(Tema::crearTitulo(this, "REGISTRARSE"));
     columna->addSpacing(14);

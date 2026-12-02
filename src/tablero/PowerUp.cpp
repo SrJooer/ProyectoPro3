@@ -1,13 +1,12 @@
 #include "PowerUp.h"
+#include "Assets.h"
 #include "Constantes.h"
+#include "Sprite.h"
 #include "Tema.h"
 
 #include <QBrush>
-#include <QFont>
-#include <QGraphicsRectItem>
 #include <QGraphicsScene>
 #include <QGraphicsSimpleTextItem>
-#include <QPen>
 
 int PowerUp::contador = 0;
 
@@ -32,22 +31,28 @@ PowerUp::~PowerUp()
     --contador;
 }
 
-/** Dibuja una cápsula de color con una etiqueta corta. Se llama después de construir el objeto concreto. */
+/**
+ * Dibuja el power-up: la imagen de Assets::POWERUP si existe; si no, una cápsula de color
+ * con una etiqueta corta. Se llama después de construir el objeto concreto
+ * (por eso no se puede hacer en el constructor: color() y etiqueta() son virtuales).
+ */
 void PowerUp::crearGrafico(QGraphicsScene *escenaJuego)
 {
     escena = escenaJuego;
-    capsula = new QGraphicsRectItem(-Const::POWERUP_ANCHO / 2, -Const::POWERUP_ALTO / 2,
-                                    Const::POWERUP_ANCHO, Const::POWERUP_ALTO);
-    capsula->setBrush(QBrush(color()));
-    capsula->setPen(QPen(Qt::white, 1));
+    capsula = new Sprite(QRectF(-Const::POWERUP_ANCHO / 2, -Const::POWERUP_ALTO / 2,
+                                Const::POWERUP_ANCHO, Const::POWERUP_ALTO),
+                         Sprite::Forma::Redondeado, color());
+    capsula->setRadioEsquinas(Const::POWERUP_ALTO / 2);
+    capsula->setBorde(Qt::white, 2);
     capsula->setZValue(8);
     capsula->setPos(centroX, centroY);
 
-    texto = new QGraphicsSimpleTextItem(etiqueta(), capsula);
-    texto->setFont(QFont("Consolas", 9, QFont::Bold));
-    texto->setBrush(QBrush(Tema::FONDO));
-    texto->setPos(-texto->boundingRect().width() / 2, -texto->boundingRect().height() / 2);
-
+    if (!capsula->setImagen(Assets::POWERUP[static_cast<int>(tipoPowerUp)])) {
+        texto = new QGraphicsSimpleTextItem(etiqueta(), capsula);   // hijo de la cápsula: se borra con ella
+        texto->setFont(Tema::fuenteJuego(11));
+        texto->setBrush(QBrush(Tema::FONDO));
+        texto->setPos(-texto->boundingRect().width() / 2, -texto->boundingRect().height() / 2);
+    }
     escena->addItem(capsula);
 }
 
@@ -94,7 +99,7 @@ public:
     void aplicar(ReceptorPowerUps &receptor) const override { receptor.activarEfectoTemporal(tipo()); }
     QString etiqueta() const override { return "A-"; }
     QString aviso() const override { return "PALETA CORTA"; }
-    QColor color() const override { return Tema::ROJO_CLARO; }
+    QColor color() const override { return Tema::ROSA_CLARO; }
     bool esBeneficioso() const override { return false; }
 };
 

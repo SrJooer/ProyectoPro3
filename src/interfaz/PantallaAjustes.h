@@ -1,7 +1,7 @@
 #ifndef PANTALLAAJUSTES_H
 #define PANTALLAAJUSTES_H
 
-#include <QWidget>
+#include "PantallaBase.h"
 
 class GestorAudio;
 class QCheckBox;
@@ -10,7 +10,7 @@ class QPushButton;
 class QSlider;
 
 /** Ajustes de audio: volumen de música y efectos, silencio, pausar música y elegir canción. */
-class PantallaAjustes : public QWidget
+class PantallaAjustes : public PantallaBase
 {
     Q_OBJECT
 

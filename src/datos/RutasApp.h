@@ -4,9 +4,10 @@
 #include <QString>
 
 /**
- * Dónde guarda el juego sus archivos. Se usa la carpeta de datos del usuario
- * (AppData en Windows) y no la carpeta del .exe, porque si el juego se instala
- * en "Archivos de programa" esa carpeta suele ser de solo lectura.
+ * Dónde guarda y busca el juego sus archivos. Los datos del jugador van en la carpeta
+ * del usuario (AppData en Windows) y no junto al .exe, porque si el juego se instala
+ * en "Archivos de programa" esa carpeta suele ser de solo lectura. Los recursos
+ * (música, imágenes, fuentes) sí se buscan junto al .exe.
  */
 namespace RutasApp {
 
@@ -16,8 +17,11 @@ QString carpetaDatos();
 /** Ruta completa de un archivo de datos. Si existía junto al .exe (versión anterior) se copia a la carpeta de datos. */
 QString archivoDatos(const QString &nombre);
 
-/** Carpeta Recursos/Musica junto al ejecutable. */
+/** Recursos junto al ejecutable: Recursos/, Recursos/Musica, Recursos/Imagenes y Recursos/Fuentes. */
+QString carpetaRecursos();
 QString carpetaMusica();
+QString carpetaImagenes();
+QString carpetaFuentes();
 
 }
 

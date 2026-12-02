@@ -7,7 +7,7 @@
 #include <QRectF>
 #include <QString>
 
-class QGraphicsRectItem;
+class Sprite;
 class QGraphicsScene;
 class QGraphicsSimpleTextItem;
 
@@ -69,7 +69,7 @@ private:
     double centroX;
     double centroY;
     QGraphicsScene *escena = nullptr;
-    QGraphicsRectItem *capsula = nullptr;
+    Sprite *capsula = nullptr;
     QGraphicsSimpleTextItem *texto = nullptr;
 
     static int contador;

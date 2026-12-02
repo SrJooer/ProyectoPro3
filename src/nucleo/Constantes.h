@@ -33,7 +33,6 @@ constexpr double PALETA_ANCHO_MAX = 240;
 // ---- Pelota y física -------------------------------------------------------
 constexpr double PELOTA_RADIO = 7;
 constexpr double ANGULO_MAX = 1.0471975512;   // 60 grados, desviación máxima en la paleta
-constexpr double ESCALA_VECTOR = 0.12;        // longitud de la línea que dibuja el vector velocidad
 constexpr int MAX_PELOTAS = 6;
 constexpr int PASO_FISICA_MS = 8;             // el hilo de física avanza cada 8 ms
 constexpr int PASOS_POR_ENVIO = 2;            // y avisa a la pantalla cada 2 pasos (~60 Hz)

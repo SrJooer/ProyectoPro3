@@ -42,7 +42,7 @@ struct ResultadoChoque {
  * Dos "mundos" conviven en esta clase:
  *   - Métodos de FÍSICA (chocarPelota, chocarProyectil, avanzarFilas): los usa
  *     únicamente el hilo de física y trabajan con los datos lógicos.
- *   - Métodos de VISTA (actualizarColor, liberarBloqueGrafico, colocarFila): los
+ *   - Métodos de VISTA (actualizarAspecto, liberarBloqueGrafico, colocarFila): los
  *     usa únicamente el hilo principal y trabajan con los QGraphicsItem.
  */
 class MatrizBloques
@@ -63,7 +63,7 @@ public:
                         int golpes[Const::FILAS][Const::COLUMNAS]) const;
 
     // ---- Vista (hilo principal) ----------------------------------------------
-    void actualizarColor(int fila, int columna, int golpesRestantes);
+    void actualizarAspecto(int fila, int columna, int golpesRestantes);
     void liberarBloqueGrafico(int fila, int columna);
     void colocarFila(int fila, double desplazamiento);
     TipoBloque tipoOriginalDe(int fila, int columna) const;

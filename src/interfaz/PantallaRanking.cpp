@@ -20,10 +20,8 @@ QString formatearTiempo(int segundos)
 }
 
 PantallaRanking::PantallaRanking(QWidget *parent)
-    : QWidget(parent)
+    : PantallaBase(parent)
 {
-    setFixedSize(Const::ANCHO, Const::ALTO);
-    Tema::aplicarFondo(this);
 
     tablaPuntajes = new QTableWidget(0, 5, this);
     tablaPuntajes->setHorizontalHeaderLabels({"#", "Jugador", "Nivel", "Puntos", "Tiempo"});
@@ -38,13 +36,13 @@ PantallaRanking::PantallaRanking(QWidget *parent)
     tablaPuntajes->setStyleSheet(QString(
         "QTableWidget { background-color: %1; color: white; %2 border: 2px solid %3; gridline-color: %3; }"
         "QHeaderView::section { background-color: %3; color: white; %2 padding: 4px; border: none; }")
-        .arg(Tema::PANEL.name(), Tema::fuenteMono(13, false), Tema::BORDE.name()));
+        .arg(Tema::PANEL.name(), Tema::fuenteCss(13, false), Tema::BORDE.name()));
 
     etiquetaTiempos = new QLabel(this);
     etiquetaTiempos->setTextFormat(Qt::RichText);
-    etiquetaTiempos->setStyleSheet(QString("color: white; %1").arg(Tema::fuenteMono(13, false)));
+    etiquetaTiempos->setStyleSheet(QString("color: white; %1").arg(Tema::fuenteCss(13, false)));
 
-    QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::GRIS, Tema::GRIS_CLARO, 200, 44, 17);
+    QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::MORADO, Tema::MORADO_CLARO, 200, 44, 17);
 
     auto *columna = new QVBoxLayout(this);
     columna->setContentsMargins(60, 26, 60, 26);

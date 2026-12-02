@@ -1,7 +1,7 @@
 #ifndef BLOQUE_H
 #define BLOQUE_H
 
-class QGraphicsRectItem;
+class Sprite;
 
 enum class TipoBloque {
     Vacio,           // celda sin bloque
@@ -32,7 +32,7 @@ public:
     TipoBloque tipoOriginal = TipoBloque::Vacio;
     int premio = -1;                // -1 = sin premio; si no, el valor de un TipoPowerUp
 
-    QGraphicsRectItem *item = nullptr;
+    Sprite *item = nullptr;
 };
 
 #endif

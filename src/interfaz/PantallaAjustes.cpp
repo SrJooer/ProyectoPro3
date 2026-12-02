@@ -15,11 +15,9 @@
 #include <QVBoxLayout>
 
 PantallaAjustes::PantallaAjustes(GestorAudio *gestorAudio, QWidget *parent)
-    : QWidget(parent)
+    : PantallaBase(parent)
     , audio(gestorAudio)
 {
-    setFixedSize(Const::ANCHO, Const::ALTO);
-    Tema::aplicarFondo(this);
 
     const QString estiloDeslizador = QString(
         "QSlider::groove:horizontal { height: 8px; background: %1; border-radius: 4px; }"
@@ -36,7 +34,7 @@ PantallaAjustes::PantallaAjustes(GestorAudio *gestorAudio, QWidget *parent)
     deslizadorEfectos->setStyleSheet(estiloDeslizador);
 
     casillaSilencio = new QCheckBox("Silenciar todo el audio", this);
-    casillaSilencio->setStyleSheet(QString("color: white; %1").arg(Tema::fuenteMono(15, false)));
+    casillaSilencio->setStyleSheet(QString("color: white; %1").arg(Tema::fuenteCss(15, false)));
 
     botonPausaMusica = Tema::crearBoton(this, "PAUSAR MÚSICA", Tema::AZUL, Tema::AZUL_CLARO, 220, 42, 15);
 
@@ -45,9 +43,9 @@ PantallaAjustes::PantallaAjustes(GestorAudio *gestorAudio, QWidget *parent)
     listaCanciones->setStyleSheet(QString(
         "QComboBox { background-color: %1; color: white; %2 border: 2px solid %3; border-radius: 6px; padding: 4px 10px; }"
         "QComboBox QAbstractItemView { background-color: %1; color: white; selection-background-color: %3; }")
-        .arg(Tema::PANEL.name(), Tema::fuenteMono(14, false), Tema::BORDE.name()));
+        .arg(Tema::PANEL.name(), Tema::fuenteCss(14, false), Tema::BORDE.name()));
     QPushButton *botonBuscar = Tema::crearBoton(this, "BUSCAR ARCHIVO...", Tema::VERDE_AGUA, Tema::VERDE_AGUA_CLARO, 220, 42, 15);
-    QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::GRIS, Tema::GRIS_CLARO, 200, 44, 17);
+    QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::MORADO, Tema::MORADO_CLARO, 200, 44, 17);
 
     auto *rejilla = new QGridLayout();
     rejilla->setHorizontalSpacing(18);
