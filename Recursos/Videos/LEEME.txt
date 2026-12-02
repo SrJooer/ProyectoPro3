@@ -1,0 +1,12 @@
+VIDEOS DEL JUEGO
+================
+bosque_menu.mp4   Video de fondo de los menus (se repite en bucle). Esta mudo a proposito:
+                  la musica la maneja el juego. Formato MP4 (H.264), 1280x720.
+
+Para cambiarlo: guarda tu video aqui con ese MISMO nombre, o cambia VIDEO_MENU en
+src/nucleo/Assets.h. Recomendado: 5 a 15 segundos, sin audio, y que el final enlace con el
+inicio para que el bucle no se note.
+Si el archivo falta o no se puede reproducir, los menus usan la imagen de fondo o las burbujas.
+Durante la partida NO se reproduce (para no quitarle procesador a la fisica).
+
+Despues de agregar o cambiar el video, vuelve a compilar (Ctrl+B) para que CMake lo copie junto al .exe.

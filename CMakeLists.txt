@@ -37,6 +37,7 @@ qt_add_executable(BrickBreaker
     src/nucleo/Assets.h
     src/nucleo/GestorImagenes.h   src/nucleo/GestorImagenes.cpp
     src/nucleo/FondoDecorativo.h  src/nucleo/FondoDecorativo.cpp
+    src/nucleo/FondoVideo.h       src/nucleo/FondoVideo.cpp
 
     # Física (se ejecuta en un hilo secundario)
     src/fisica/Pelota.h         src/fisica/Pelota.cpp
@@ -66,6 +67,7 @@ qt_add_executable(BrickBreaker
     src/juego/Hud.h             src/juego/Hud.cpp
     src/juego/Partida.h         src/juego/Partida.cpp
     src/juego/Juego.h           src/juego/Juego.cpp
+    src/juego/MenuEnPartida.h   src/juego/MenuEnPartida.cpp
 
     # Pantallas de la aplicación
     src/interfaz/PantallaBase.h         src/interfaz/PantallaBase.cpp
@@ -86,13 +88,13 @@ set_target_properties(BrickBreaker PROPERTIES WIN32_EXECUTABLE ON)
 
 # La música y las imágenes NO van dentro del ejecutable (un .mp3 de decenas de MB compilado como
 # recurso consumía varios GB de RAM, y así las imágenes se pueden reemplazar sin recompilar).
-# Después de compilar se copian junto al .exe: Recursos/Musica, Recursos/Imagenes y Recursos/Fuentes.
+# Después de compilar se copian junto al .exe: Recursos/Musica, Recursos/Imagenes, Recursos/Fuentes y Recursos/Videos.
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.26)
     set(COPIAR_CARPETA copy_directory_if_different)
 else()
     set(COPIAR_CARPETA copy_directory)
 endif()
-foreach(CARPETA Musica Imagenes Fuentes)
+foreach(CARPETA Musica Imagenes Fuentes Videos)
     add_custom_command(TARGET BrickBreaker POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E ${COPIAR_CARPETA}
                 "${CMAKE_CURRENT_SOURCE_DIR}/Recursos/${CARPETA}"
@@ -105,3 +107,4 @@ install(TARGETS BrickBreaker RUNTIME DESTINATION .)
 install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/Recursos/Musica" DESTINATION Recursos)
 install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/Recursos/Imagenes" DESTINATION Recursos)
 install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/Recursos/Fuentes" DESTINATION Recursos)
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/Recursos/Videos" DESTINATION Recursos)

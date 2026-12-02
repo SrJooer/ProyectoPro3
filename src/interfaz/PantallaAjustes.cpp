@@ -20,10 +20,14 @@ PantallaAjustes::PantallaAjustes(GestorAudio *gestorAudio, QWidget *parent)
 {
 
     const QString estiloDeslizador = QString(
-        "QSlider::groove:horizontal { height: 8px; background: %1; border-radius: 4px; }"
-        "QSlider::sub-page:horizontal { background: %2; border-radius: 4px; }"
-        "QSlider::handle:horizontal { background: white; width: 18px; margin: -6px 0; border-radius: 9px; }")
-        .arg(Tema::BORDE.name(), Tema::ACENTO.name());
+        "QSlider { min-height: %4px; }"
+        "QSlider::groove:horizontal { height: %5px; background: %1; border-radius: %6px; }"
+        "QSlider::sub-page:horizontal { background: %2; border-radius: %6px; }"
+        "QSlider::handle:horizontal { background: white; border: %7px solid %3; width: %8px;"
+        " margin: -%9px 0; border-radius: %10px; }")
+        .arg(Tema::BORDE.name(), Tema::ACENTO.name(), Tema::CONTORNO.name())
+        .arg(Tema::px(24)).arg(Tema::px(8)).arg(Tema::px(4)).arg(Tema::px(2))
+        .arg(Tema::px(18)).arg(Tema::px(7)).arg(Tema::px(11));
 
     deslizadorMusica = new QSlider(Qt::Horizontal, this);
     deslizadorMusica->setRange(0, 100);
@@ -34,38 +38,46 @@ PantallaAjustes::PantallaAjustes(GestorAudio *gestorAudio, QWidget *parent)
     deslizadorEfectos->setStyleSheet(estiloDeslizador);
 
     casillaSilencio = new QCheckBox("Silenciar todo el audio", this);
-    casillaSilencio->setStyleSheet(QString("color: white; %1").arg(Tema::fuenteCss(15, false)));
+    const QString estiloCasilla = QString("QCheckBox { color: white; %1 spacing: %2px; }"
+                                          "QCheckBox::indicator { width: %3px; height: %3px; }")
+                                      .arg(Tema::fuenteCss(15, false)).arg(Tema::px(10)).arg(Tema::px(20));
+    casillaSilencio->setStyleSheet(estiloCasilla);
+
+    casillaPantallaCompleta = new QCheckBox("Pantalla completa (también con F11)", this);
+    casillaPantallaCompleta->setStyleSheet(estiloCasilla);
 
     botonPausaMusica = Tema::crearBoton(this, "PAUSAR MÚSICA", Tema::AZUL, Tema::AZUL_CLARO, 220, 42, 15);
 
     listaCanciones = new QComboBox(this);
-    listaCanciones->setFixedHeight(36);
+    listaCanciones->setFixedHeight(Tema::px(36));
     listaCanciones->setStyleSheet(QString(
-        "QComboBox { background-color: %1; color: white; %2 border: 2px solid %3; border-radius: 6px; padding: 4px 10px; }"
+        "QComboBox { background-color: %1; color: white; %2 border: %4px solid %3; border-radius: %5px; padding: %6px %7px; }"
         "QComboBox QAbstractItemView { background-color: %1; color: white; selection-background-color: %3; }")
-        .arg(Tema::PANEL.name(), Tema::fuenteCss(14, false), Tema::BORDE.name()));
+        .arg(Tema::PANEL.name(), Tema::fuenteCss(14, false), Tema::BORDE.name())
+        .arg(Tema::px(2)).arg(Tema::px(8)).arg(Tema::px(4)).arg(Tema::px(10)));
     QPushButton *botonBuscar = Tema::crearBoton(this, "BUSCAR ARCHIVO...", Tema::VERDE_AGUA, Tema::VERDE_AGUA_CLARO, 220, 42, 15);
     QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::MORADO, Tema::MORADO_CLARO, 200, 44, 17);
 
     auto *rejilla = new QGridLayout();
-    rejilla->setHorizontalSpacing(18);
-    rejilla->setVerticalSpacing(18);
+    rejilla->setHorizontalSpacing(Tema::px(18));
+    rejilla->setVerticalSpacing(Tema::px(18));
     rejilla->addWidget(Tema::crearEtiqueta(this, "Volumen de la música", 15), 0, 0);
     rejilla->addWidget(deslizadorMusica, 0, 1);
     rejilla->addWidget(Tema::crearEtiqueta(this, "Volumen de efectos", 15), 1, 0);
     rejilla->addWidget(deslizadorEfectos, 1, 1);
     rejilla->addWidget(casillaSilencio, 2, 0, 1, 2);
+    rejilla->addWidget(casillaPantallaCompleta, 4, 0, 1, 2);
     rejilla->addWidget(Tema::crearEtiqueta(this, "Canción", 15), 3, 0);
     rejilla->addWidget(listaCanciones, 3, 1);
     rejilla->setColumnStretch(1, 1);
 
     auto *columna = new QVBoxLayout(this);
-    columna->setContentsMargins(70, 30, 70, 30);
-    columna->setSpacing(16);
+    columna->setContentsMargins(Tema::px(70), Tema::px(30), Tema::px(70), Tema::px(30));
+    columna->setSpacing(Tema::px(16));
     columna->addWidget(Tema::crearTitulo(this, "AJUSTES", 34));
-    columna->addSpacing(14);
+    columna->addSpacing(Tema::px(14));
     columna->addLayout(rejilla);
-    columna->addSpacing(6);
+    columna->addSpacing(Tema::px(6));
     columna->addWidget(botonPausaMusica, 0, Qt::AlignCenter);
     columna->addWidget(botonBuscar, 0, Qt::AlignCenter);
     columna->addStretch();
@@ -78,6 +90,10 @@ PantallaAjustes::PantallaAjustes(GestorAudio *gestorAudio, QWidget *parent)
     connect(listaCanciones, &QComboBox::activated, this, &PantallaAjustes::alElegirCancionDeLaLista);
     connect(botonBuscar, &QPushButton::clicked, this, &PantallaAjustes::alBuscarArchivoDeMusica);
     connect(botonVolver, &QPushButton::clicked, this, &PantallaAjustes::volverPresionado);
+    connect(casillaPantallaCompleta, &QCheckBox::toggled, this, [this](bool activa) {
+        if (!actualizandoControles)
+            emit pantallaCompletaCambiada(activa);
+    });
     connect(audio, &GestorAudio::estadoMusicaCambiado, this, [this]() { actualizarTextoBotonMusica(); });
 
     actualizar();
@@ -93,6 +109,15 @@ void PantallaAjustes::actualizar()
     llenarListaDeCanciones();
     actualizarTextoBotonMusica();
     actualizandoControles = false;
+}
+
+/** Refleja el modo de ventana actual (por si se cambió con F11) sin volver a emitir la señal. */
+void PantallaAjustes::mostrarPantallaCompleta(bool activa)
+{
+    const bool anterior = actualizandoControles;
+    actualizandoControles = true;
+    casillaPantallaCompleta->setChecked(activa);
+    actualizandoControles = anterior;
 }
 
 void PantallaAjustes::llenarListaDeCanciones()

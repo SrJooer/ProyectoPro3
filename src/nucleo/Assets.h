@@ -50,6 +50,10 @@ inline constexpr const char *BOTON_NORMAL = "menu/boton.png";
 inline constexpr const char *BOTON_HOVER = "menu/boton_hover.png";        // con el ratón encima (si falta se usa BOTON_NORMAL)
 inline constexpr const char *BOTON_PRESIONADO = "menu/boton_presionado.png"; // al hacer clic (si falta se usa BOTON_NORMAL)
 
+/** Video de fondo de los menús: MP4 en bucle y sin audio, dentro de Recursos/Videos/ (NO de Recursos/Imagenes/).
+ *  Si falta o no se puede reproducir, los menús usan FONDO_MENU o las burbujas. */
+inline constexpr const char *VIDEO_MENU = "bosque_menu.mp4";
+
 // ---------------------------------------------------------------------------
 //  OBJETOS DEL JUEGO
 // ---------------------------------------------------------------------------
@@ -59,8 +63,16 @@ inline constexpr const char *PELOTA = "juego/pelota.png";
 /** Paleta. Recomendado 440x40 px (11:1); se dibuja de 110x10 y se estira cuando se alarga o se acorta. */
 inline constexpr const char *PALETA = "juego/paleta.png";
 
-/** Bloques. Recomendado 140x48 px (35:12); se dibujan a 70x24. */
+/** Bloques. Recomendado 140x48 px (35:12) o el doble (280x96); se dibujan a 70x24. */
 inline constexpr const char *BLOQUE_SIMPLE = "juego/bloque_simple.png";
+/** Bloque simple de cada fila (el tablero repite estos 5 tonos de verde). Si falta alguno se usa BLOQUE_SIMPLE. */
+inline constexpr const char *BLOQUE_SIMPLE_FILAS[5] = {
+    "juego/bloque_simple.png",
+    "juego/bloque_simple_2.png",
+    "juego/bloque_simple_3.png",
+    "juego/bloque_simple_4.png",
+    "juego/bloque_simple_5.png",
+};
 /** Bloque reforzado según los golpes que le QUEDAN: [0] = 1 golpe (casi roto), [1] = 2 golpes, [2] = 3 golpes (nuevo). */
 inline constexpr const char *BLOQUE_REFORZADO[3] = {
     "juego/bloque_reforzado_1.png",

@@ -24,7 +24,7 @@ PantallaTutorial::PantallaTutorial(QWidget *parent)
         "<p style='color:%1;'><b>CONTROLES</b></p>"
         "<p>Mover la paleta: flechas, A / D o el ratón.<br>"
         "Lanzar la pelota o disparar el láser: Espacio o clic.<br>"
-        "Pausa: Esc.<br>"
+        "Pausa: Esc. &nbsp; Pantalla completa: F11.<br>"
         "En pausa: R reinicia el nivel, G guarda la partida, M vuelve al menú.</p>"
         "<p style='color:%1;'><b>BLOQUES</b></p>"
         "<p>%2 Simple: 1 golpe.<br>"
@@ -40,8 +40,8 @@ PantallaTutorial::PantallaTutorial(QWidget *parent)
              cuadro(Tema::BLOQUE_SIMPLE_FILAS[0]),
              cuadro(Tema::BLOQUE_REFORZADO[2]), cuadro(Tema::BLOQUE_REFORZADO[1]), cuadro(Tema::BLOQUE_REFORZADO[0]),
              cuadro(Tema::BLOQUE_INDESTRUCTIBLE_BORDE),
-             cuadro(Tema::EXITO), cuadro(Tema::ROSA_CLARO), cuadro(QColor("#8ECAE6")))
-        .arg(cuadro(Tema::ACENTO), cuadro(QColor("#FFB703")), cuadro(Tema::VERDE_AGUA_CLARO), cuadro(QColor("#F4A261")));
+             cuadro(Tema::EXITO), cuadro(Tema::ROSA_CLARO), cuadro(Tema::POWERUP_PELOTAS))
+        .arg(cuadro(Tema::ACENTO), cuadro(Tema::POWERUP_PUNTOS), cuadro(Tema::VERDE_AGUA_CLARO), cuadro(Tema::POWERUP_VELOCIDAD));
 
     auto *contenido = new QLabel(texto, this);
     contenido->setTextFormat(Qt::RichText);
@@ -51,7 +51,7 @@ PantallaTutorial::PantallaTutorial(QWidget *parent)
     QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::MORADO, Tema::MORADO_CLARO, 200, 44, 17);
 
     auto *columna = new QVBoxLayout(this);
-    columna->setContentsMargins(60, 26, 60, 26);
+    columna->setContentsMargins(Tema::px(60), Tema::px(26), Tema::px(60), Tema::px(26));
     columna->addWidget(Tema::crearTitulo(this, "TUTORIAL", 34));
     columna->addWidget(contenido);
     columna->addStretch();

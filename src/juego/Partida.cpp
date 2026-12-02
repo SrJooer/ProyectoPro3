@@ -86,6 +86,7 @@ Partida::~Partida()
  */
 void Partida::limpiarNivel()
 {
+    emit menuOcultado();
     nivelActivo = false;
     motor->detenerYLimpiar();
     QCoreApplication::sendPostedEvents(this, QEvent::MetaCall);
@@ -269,13 +270,13 @@ void Partida::alternarPausa()
         estadoActual = estadoAntesDePausa;
         motor->pausar(estadoActual != Estado::Jugando);
         hud->ocultarMensaje();
+        emit menuOcultado();
         reloj.restart();
     } else if (estadoActual == Estado::Jugando || estadoActual == Estado::Esperando) {
         estadoAntesDePausa = estadoActual;
         estadoActual = Estado::Pausa;
         motor->pausar(true);
-        hud->mostrarMensaje("PAUSA",
-                            "ESC   continuar\nR     reiniciar nivel\nG     guardar partida\nM     menú principal");
+        emit menuSolicitado(Estado::Pausa, "PAUSA", "");
     }
 }
 
@@ -634,15 +635,13 @@ void Partida::terminarNivelConExito()
 
     if (nivelActual >= Niveles::TOTAL) {
         estadoActual = Estado::Victoria;
-        hud->mostrarMensaje("JUEGO COMPLETADO",
-                            QString("Bonus de tiempo: +%1\nPuntos finales: %2\n\nM     menú principal")
-                                .arg(bonus).arg(puntos));
+        emit menuSolicitado(Estado::Victoria, "JUEGO COMPLETADO",
+                            QString("Bonus de tiempo: +%1\nPuntos finales: %2").arg(bonus).arg(puntos));
         emit juegoCompletado(puntos, usados);
     } else {
         estadoActual = Estado::NivelCompletado;
-        hud->mostrarMensaje(QString("NIVEL %1 COMPLETADO").arg(nivelActual),
-                            QString("Bonus de tiempo: +%1\nPuntos: %2\n\nESPACIO   siguiente nivel\nM         menú principal")
-                                .arg(bonus).arg(puntos));
+        emit menuSolicitado(Estado::NivelCompletado, QString("NIVEL %1 COMPLETADO").arg(nivelActual),
+                            QString("Bonus de tiempo: +%1\nPuntos: %2").arg(bonus).arg(puntos));
     }
 }
 
@@ -651,7 +650,7 @@ void Partida::terminarPartida(const QString &titulo)
     motor->pausar(true);
     estadoActual = Estado::Derrota;
     sonido(static_cast<int>(GestorAudio::Efecto::GameOver));
-    hud->mostrarMensaje(titulo, QString("Puntos: %1\n\nR     reintentar nivel\nM     menú principal").arg(puntos));
+    emit menuSolicitado(Estado::Derrota, titulo, QString("Puntos: %1").arg(puntos));
     emit partidaPerdida(nivelActual, puntos, static_cast<int>(std::round(segundosUsados)));
 }
 

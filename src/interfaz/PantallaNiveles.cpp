@@ -23,10 +23,10 @@ PantallaNiveles::PantallaNiveles(QWidget *parent)
 {
 
     auto *columna = new QVBoxLayout(this);
-    columna->setContentsMargins(60, 30, 60, 30);
-    columna->setSpacing(14);
+    columna->setContentsMargins(Tema::px(60), Tema::px(30), Tema::px(60), Tema::px(30));
+    columna->setSpacing(Tema::px(14));
     columna->addWidget(Tema::crearTitulo(this, "ELIGE UN NIVEL", 34));
-    columna->addSpacing(10);
+    columna->addSpacing(Tema::px(10));
 
     const QColor colores[Niveles::TOTAL] = {Tema::VERDE_AGUA, Tema::AZUL, Tema::ROSA};
     const QColor coloresClaros[Niveles::TOTAL] = {Tema::VERDE_AGUA_CLARO, Tema::AZUL_CLARO, Tema::ROSA_CLARO};
@@ -35,10 +35,11 @@ PantallaNiveles::PantallaNiveles(QWidget *parent)
         const Niveles::ConfiguracionNivel &nivel = Niveles::configuracion(i + 1);
 
         auto *panel = new QFrame(this);
-        panel->setStyleSheet(QString("QFrame { background-color: %1; border: 2px solid %2; border-radius: 10px; }")
-                                 .arg(Tema::PANEL.name(), Tema::BORDE.name()));
+        panel->setStyleSheet(QString("QFrame { background-color: %1; border: %3px solid %2; border-radius: %4px; }")
+                                 .arg(Tema::PANEL.name(), Tema::CONTORNO.name())
+                                 .arg(Tema::px(3)).arg(Tema::px(14)));
         auto *fila = new QHBoxLayout(panel);
-        fila->setContentsMargins(14, 10, 14, 10);
+        fila->setContentsMargins(Tema::px(14), Tema::px(10), Tema::px(14), Tema::px(10));
 
         QPushButton *boton = Tema::crearBoton(panel, QString("NIVEL %1").arg(i + 1), colores[i], coloresClaros[i], 150, 64, 20);
 
@@ -58,7 +59,7 @@ PantallaNiveles::PantallaNiveles(QWidget *parent)
         textos->addWidget(etiquetasRecord[i]);
 
         fila->addWidget(boton);
-        fila->addSpacing(10);
+        fila->addSpacing(Tema::px(10));
         fila->addLayout(textos, 1);
         columna->addWidget(panel);
 

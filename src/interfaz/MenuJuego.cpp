@@ -25,10 +25,10 @@ MenuJuego::MenuJuego(QWidget *parent)
 
     auto *columna = new QVBoxLayout();
     columna->setAlignment(Qt::AlignCenter);
-    columna->setSpacing(12);
+    columna->setSpacing(Tema::px(12));
     columna->addWidget(etiquetaBienvenida);
     columna->addWidget(etiquetaRecord);
-    columna->addSpacing(8);
+    columna->addSpacing(Tema::px(8));
     columna->addWidget(botonJugar, 0, Qt::AlignCenter);
     columna->addWidget(botonContinuar, 0, Qt::AlignCenter);
     columna->addWidget(botonRanking, 0, Qt::AlignCenter);
@@ -41,7 +41,7 @@ MenuJuego::MenuJuego(QWidget *parent)
     barraInferior->addWidget(botonAjustes);
 
     auto *principal = new QVBoxLayout(this);
-    principal->setContentsMargins(20, 20, 20, 20);
+    principal->setContentsMargins(Tema::px(20), Tema::px(20), Tema::px(20), Tema::px(20));
     principal->addStretch();
     principal->addLayout(columna);
     principal->addStretch();

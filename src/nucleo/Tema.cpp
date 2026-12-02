@@ -6,7 +6,10 @@
 #include <QDir>
 #include <QFontDatabase>
 #include <QGraphicsDropShadowEffect>
+#include <QImage>
 #include <QLabel>
+#include <QPainter>
+#include <QPixmap>
 #include <QPushButton>
 
 #include <algorithm>
@@ -16,10 +19,11 @@ namespace Tema {
 namespace {
 
 QString familiaPersonalizada;   // vacía si no se cargó una fuente propia
+double factorEscala = 1.0;      // 1.0 = tamaño original de 800x600
 
 /** Letras sucesivas de un título usan estos colores, en orden. */
-const QColor COLORES_TITULO[] = {QColor("#FF5FA2"), QColor("#FFD84D"), QColor("#7CFFB2"),
-                                 QColor("#69BDF8"), QColor("#C39BFF")};
+const QColor COLORES_TITULO[] = {QColor("#F7A8C8"), QColor("#FFE38A"), QColor("#A8E6B8"),
+                                 QColor("#8ED8F7"), QColor("#D9C6FF")};
 
 QStringList familias()
 {
@@ -30,6 +34,58 @@ QStringList familias()
     return lista;
 }
 
+}
+
+void configurarEscala(double factor)
+{
+    factorEscala = std::clamp(factor, 0.5, 4.0);
+}
+
+double escala()
+{
+    return factorEscala;
+}
+
+int px(double valorDiseno)
+{
+    return std::max(1, qRound(valorDiseno * factorEscala));
+}
+
+namespace {
+
+/** Parte central de la imagen que, estirada al destino, lo cubre sin deformarse. */
+QRectF recorteCubriendo(const QRectF &destino, const QSizeF &tamanoImagen)
+{
+    const double proporcionDestino = destino.width() / destino.height();
+    QRectF origen(QPointF(0, 0), tamanoImagen);
+    if (origen.width() / origen.height() > proporcionDestino) {
+        const double anchoUtil = origen.height() * proporcionDestino;
+        origen.setX((origen.width() - anchoUtil) / 2);
+        origen.setWidth(anchoUtil);
+    } else {
+        const double altoUtil = origen.width() / proporcionDestino;
+        origen.setY((origen.height() - altoUtil) / 2);
+        origen.setHeight(altoUtil);
+    }
+    return origen;
+}
+
+}
+
+void dibujarCubriendo(QPainter *pintor, const QRectF &destino, const QPixmap &imagen)
+{
+    if (imagen.isNull() || destino.isEmpty())
+        return;
+    pintor->setRenderHint(QPainter::SmoothPixmapTransform);
+    pintor->drawPixmap(destino, imagen, recorteCubriendo(destino, imagen.size()));
+}
+
+void dibujarCubriendo(QPainter *pintor, const QRectF &destino, const QImage &imagen)
+{
+    if (imagen.isNull() || destino.isEmpty())
+        return;
+    pintor->setRenderHint(QPainter::SmoothPixmapTransform);
+    pintor->drawImage(destino, imagen, recorteCubriendo(destino, imagen.size()));
 }
 
 void cargarFuentePersonalizada()
@@ -59,7 +115,7 @@ QString fuenteCss(int pixeles, bool negrita)
         entre_comillas << QString("'%1'").arg(familia);
     return QString("font-family: %1, sans-serif; font-size: %2px; font-weight: %3;")
         .arg(entre_comillas.join(", "))
-        .arg(pixeles)
+        .arg(px(pixeles))
         .arg(negrita ? "bold" : "normal");
 }
 
@@ -84,8 +140,8 @@ QLabel *crearTitulo(QWidget *padre, const QString &texto, int pixeles)
     // Sombra sin desenfoque: un contorno oscuro desplazado, como en los dibujos animados.
     auto *sombra = new QGraphicsDropShadowEffect(titulo);
     sombra->setBlurRadius(0);
-    sombra->setOffset(3, 4);
-    sombra->setColor(QColor("#140B38"));
+    sombra->setOffset(px(3), px(4));
+    sombra->setColor(CONTORNO);
     titulo->setGraphicsEffect(sombra);
     return titulo;
 }
@@ -98,7 +154,7 @@ QLabel *crearLogo(QWidget *padre, const QString &texto, int pixeles)
 
     auto *logo = new QLabel(padre);
     logo->setAlignment(Qt::AlignCenter);
-    logo->setPixmap(imagen.scaled(520, 140, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    logo->setPixmap(imagen.scaled(px(520), px(140), Qt::KeepAspectRatio, Qt::SmoothTransformation));
     return logo;
 }
 
@@ -113,7 +169,7 @@ QPushButton *crearBoton(QWidget *padre, const QString &texto, const QColor &base
                         int ancho, int alto, int pixelesFuente)
 {
     auto *boton = new QPushButton(texto, padre);
-    boton->setFixedSize(ancho, alto);
+    boton->setFixedSize(px(ancho), px(alto));
     boton->setCursor(Qt::PointingHandCursor);
 
     const QString rutaNormal = GestorImagenes::rutaDeArchivo(Assets::BOTON_NORMAL);
@@ -125,30 +181,35 @@ QPushButton *crearBoton(QWidget *padre, const QString &texto, const QColor &base
             rutaHover = rutaNormal;
         if (rutaPresionado.isEmpty())
             rutaPresionado = rutaNormal;
-        const int borde = std::min(16, alto / 4);   // en botones bajos el borde se reduce para que quepa el texto
+        const int borde = px(std::min(16, alto / 4));   // en botones bajos el borde se reduce para que quepa el texto
         boton->setStyleSheet(QString("QPushButton { border-image: url(\"%1\") 16 16 16 16 stretch stretch;"
-                                     " border-width: %5px; color: white; %4 }"
+                                     " border-width: %5px; color: %6; %4 }"
                                      "QPushButton:hover { border-image: url(\"%2\") 16 16 16 16 stretch stretch; }"
                                      "QPushButton:pressed { border-image: url(\"%3\") 16 16 16 16 stretch stretch; }")
-                                 .arg(rutaNormal, rutaHover, rutaPresionado, fuenteCss(pixelesFuente)).arg(borde));
+                                 .arg(rutaNormal, rutaHover, rutaPresionado, fuenteCss(pixelesFuente)).arg(borde).arg(TEXTO_BOTON.name()));
         return boton;
     }
 
-    // Sin imagen: botón de colores con "relieve" (borde inferior más oscuro) que se hunde al pulsarlo.
-    boton->setStyleSheet(QString("QPushButton { background-color: %1; color: white; %2 border: none;"
-                                 " border-bottom: 6px solid %3; border-radius: 18px; }"
+    // Sin imagen: botón pastel con contorno oscuro y "relieve" (borde inferior más grueso)
+    // que se hunde al pulsarlo, al estilo de los juegos caricaturescos.
+    boton->setStyleSheet(QString("QPushButton { background-color: %1; color: %5; %2"
+                                 " border: %6px solid %7; border-bottom: %8px solid %7; border-radius: %9px; }"
                                  "QPushButton:hover { background-color: %4; }"
-                                 "QPushButton:pressed { border-bottom: 2px solid %3; padding-top: 4px; }")
-                             .arg(base.name(), fuenteCss(pixelesFuente), base.darker(150).name(), hover.name()));
+                                 "QPushButton:pressed { background-color: %3; border-bottom: %6px solid %7;"
+                                 " padding-top: %10px; }")
+                             .arg(base.name(), fuenteCss(pixelesFuente), base.darker(115).name(), hover.name(),
+                                  TEXTO_BOTON.name())
+                             .arg(px(3)).arg(CONTORNO.name()).arg(px(7)).arg(px(18)).arg(px(4)));
     return boton;
 }
 
 QString estiloCampoTexto()
 {
-    return QString("QLineEdit { background-color: white; color: #2A1B5E; %1 padding: 8px 16px;"
-                   " border: 3px solid %2; border-radius: 16px; }"
-                   "QLineEdit:focus { border: 3px solid %3; }")
-        .arg(fuenteCss(18, false), BORDE.name(), ROSA.name());
+    return QString("QLineEdit { background-color: white; color: %4; %1 padding: %5px %6px;"
+                   " border: %7px solid %2; border-radius: %8px; }"
+                   "QLineEdit:focus { border: %7px solid %3; }")
+        .arg(fuenteCss(18, false), CONTORNO.name(), ROSA.name(), CONTORNO.name())
+        .arg(px(8)).arg(px(16)).arg(px(3)).arg(px(16));
 }
 
 QString estiloMensaje(const QColor &color)

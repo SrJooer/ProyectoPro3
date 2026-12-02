@@ -43,14 +43,14 @@ void PowerUp::crearGrafico(QGraphicsScene *escenaJuego)
                                 Const::POWERUP_ANCHO, Const::POWERUP_ALTO),
                          Sprite::Forma::Redondeado, color());
     capsula->setRadioEsquinas(Const::POWERUP_ALTO / 2);
-    capsula->setBorde(Qt::white, 2);
+    capsula->setBorde(Tema::CONTORNO, 2);
     capsula->setZValue(8);
     capsula->setPos(centroX, centroY);
 
     if (!capsula->setImagen(Assets::POWERUP[static_cast<int>(tipoPowerUp)])) {
         texto = new QGraphicsSimpleTextItem(etiqueta(), capsula);   // hijo de la cápsula: se borra con ella
         texto->setFont(Tema::fuenteJuego(11));
-        texto->setBrush(QBrush(Tema::FONDO));
+        texto->setBrush(QBrush(Tema::CONTORNO));
         texto->setPos(-texto->boundingRect().width() / 2, -texto->boundingRect().height() / 2);
     }
     escena->addItem(capsula);
@@ -111,7 +111,7 @@ public:
     void aplicar(ReceptorPowerUps &receptor) const override { receptor.agregarPelotasExtra(Const::PELOTAS_POR_POWERUP); }
     QString etiqueta() const override { return "+O"; }
     QString aviso() const override { return "PELOTAS EXTRA"; }
-    QColor color() const override { return QColor("#8ECAE6"); }
+    QColor color() const override { return Tema::POWERUP_PELOTAS; }
 };
 
 /** La paleta dispara láser con Espacio o clic durante unos segundos. */
@@ -133,7 +133,7 @@ public:
     void aplicar(ReceptorPowerUps &receptor) const override { receptor.activarEfectoTemporal(tipo()); }
     QString etiqueta() const override { return "x2"; }
     QString aviso() const override { return "PUNTOS x2"; }
-    QColor color() const override { return QColor("#FFB703"); }
+    QColor color() const override { return Tema::POWERUP_PUNTOS; }
 };
 
 /** Una vida adicional (con un máximo). */
@@ -155,7 +155,7 @@ public:
     void aplicar(ReceptorPowerUps &receptor) const override { receptor.activarEfectoTemporal(tipo()); }
     QString etiqueta() const override { return ">>"; }
     QString aviso() const override { return "VELOCIDAD EXTRA"; }
-    QColor color() const override { return QColor("#F4A261"); }
+    QColor color() const override { return Tema::POWERUP_VELOCIDAD; }
     bool esBeneficioso() const override { return false; }
 };
 

@@ -16,6 +16,8 @@ class FondoDecorativo
 public:
     FondoDecorativo(int cantidad, const QSizeF &tamano, int opacidad = 70);
 
+    /** Cambia el área donde flotan las burbujas. */
+    void redimensionar(const QSizeF &tamano);
     /** Mueve las burbujas dt segundos. */
     void avanzar(double dt);
     void dibujar(QPainter *pintor) const;

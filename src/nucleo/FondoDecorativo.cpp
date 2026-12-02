@@ -8,7 +8,7 @@
 
 namespace {
 
-const QColor COLORES[] = {QColor("#FF86B9"), QColor("#FFD84D"), QColor("#7CFFB2"), QColor("#69BDF8"), QColor("#FFFFFF")};
+const QColor COLORES[] = {QColor("#FBC4DA"), QColor("#FFE38A"), QColor("#B8F0C8"), QColor("#B5E6FA"), QColor("#FFFFFF")};
 
 double azar(double minimo, double maximo)
 {
@@ -36,6 +36,16 @@ void FondoDecorativo::reiniciar(Burbuja &burbuja, bool desdeAbajo)
     burbuja.fase = azar(0, 6.28);
     burbuja.x = azar(0, area.width());
     burbuja.y = desdeAbajo ? area.height() + burbuja.radio : azar(0, area.height());
+}
+
+/** Cambia el área (al cambiar el tamaño de la ventana) y reparte las burbujas en ella. */
+void FondoDecorativo::redimensionar(const QSizeF &tamano)
+{
+    if (tamano == area || tamano.isEmpty())
+        return;
+    area = tamano;
+    for (int i = 0; i < cantidadBurbujas; ++i)
+        reiniciar(burbujas[i], false);
 }
 
 void FondoDecorativo::avanzar(double dt)

@@ -14,29 +14,29 @@ PaginaRegistro::PaginaRegistro(QWidget *parent)
 
     auto *columna = new QVBoxLayout(this);
     columna->setAlignment(Qt::AlignCenter);
-    columna->setSpacing(14);
+    columna->setSpacing(Tema::px(14));
 
     campoUsuario = new QLineEdit(this);
     campoUsuario->setPlaceholderText("Usuario");
-    campoUsuario->setFixedSize(300, 48);
+    campoUsuario->setFixedSize(Tema::px(300), Tema::px(48));
     campoUsuario->setStyleSheet(Tema::estiloCampoTexto());
 
     campoContrasena = new QLineEdit(this);
     campoContrasena->setPlaceholderText("Contraseña");
     campoContrasena->setEchoMode(QLineEdit::Password);
-    campoContrasena->setFixedSize(300, 48);
+    campoContrasena->setFixedSize(Tema::px(300), Tema::px(48));
     campoContrasena->setStyleSheet(Tema::estiloCampoTexto());
 
     etiquetaEstado = new QLabel(this);
     etiquetaEstado->setAlignment(Qt::AlignCenter);
-    etiquetaEstado->setFixedWidth(340);
+    etiquetaEstado->setFixedWidth(Tema::px(340));
     etiquetaEstado->setWordWrap(true);
 
     QPushButton *botonCrear = Tema::crearBoton(this, "CREAR CUENTA", Tema::AZUL, Tema::AZUL_CLARO, 300, 50, 18);
     QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::MORADO, Tema::MORADO_CLARO, 300, 46, 18);
 
     columna->addWidget(Tema::crearTitulo(this, "REGISTRARSE"));
-    columna->addSpacing(14);
+    columna->addSpacing(Tema::px(14));
     columna->addWidget(campoUsuario, 0, Qt::AlignCenter);
     columna->addWidget(campoContrasena, 0, Qt::AlignCenter);
     columna->addWidget(etiquetaEstado, 0, Qt::AlignCenter);

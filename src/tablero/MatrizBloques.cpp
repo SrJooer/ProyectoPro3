@@ -1,5 +1,6 @@
 #include "MatrizBloques.h"
 #include "Assets.h"
+#include "GestorImagenes.h"
 #include "Pelota.h"
 #include "Proyectil.h"
 #include "Sprite.h"
@@ -45,14 +46,15 @@ QColor colorDe(TipoBloque tipoOriginal, int golpesRestantes, int fila)
     return Tema::BLOQUE_SIMPLE_FILAS[fila % 5];
 }
 
-/** Imagen opcional de un bloque (Assets.h); nullptr si ese tipo no tiene. */
-const char *imagenDe(TipoBloque tipoOriginal, int golpesRestantes)
+/** Imagen opcional de un bloque (Assets.h); nullptr si ese tipo no tiene. Los simples varían de verde por fila. */
+const char *imagenDe(TipoBloque tipoOriginal, int golpesRestantes, int fila)
 {
     if (tipoOriginal == TipoBloque::Reforzado)
         return Assets::BLOQUE_REFORZADO[std::clamp(golpesRestantes, 1, 3) - 1];
     if (tipoOriginal == TipoBloque::Indestructible)
         return Assets::BLOQUE_INDESTRUCTIBLE;
-    return Assets::BLOQUE_SIMPLE;
+    const char *deLaFila = Assets::BLOQUE_SIMPLE_FILAS[fila % 5];
+    return GestorImagenes::existe(deLaFila) ? deLaFila : Assets::BLOQUE_SIMPLE;
 }
 
 } // namespace
@@ -133,7 +135,9 @@ void MatrizBloques::crearItemGrafico(int fila, int columna)
                              colorDe(bloque.tipoOriginal, bloque.golpesRestantes, fila));
     if (bloque.tipoOriginal == TipoBloque::Indestructible)
         bloque.item->setBorde(Tema::BLOQUE_INDESTRUCTIBLE_BORDE, 2);
-    bloque.item->setImagen(imagenDe(bloque.tipoOriginal, bloque.golpesRestantes));
+    else
+        bloque.item->setBorde(Tema::BLOQUE_CONTORNO, 2);   // contorno verde oscuro, estilo caricatura
+    bloque.item->setImagen(imagenDe(bloque.tipoOriginal, bloque.golpesRestantes, fila));
     escena->addItem(bloque.item);
     ++items;
 }
@@ -248,7 +252,7 @@ void MatrizBloques::actualizarAspecto(int fila, int columna, int golpesRestantes
     if (!bloque.item)
         return;
     bloque.item->setRelleno(colorDe(bloque.tipoOriginal, golpesRestantes, fila));
-    bloque.item->setImagen(imagenDe(bloque.tipoOriginal, golpesRestantes));
+    bloque.item->setImagen(imagenDe(bloque.tipoOriginal, golpesRestantes, fila));
 }
 
 /** Liberación individual: elimina SOLO el objeto gráfico de una celda y deja el resto de la matriz intacta. */

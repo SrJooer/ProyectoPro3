@@ -8,12 +8,17 @@ Formato: PNG con fondo transparente (los fondos de pantalla pueden ser JPG con e
 cambiando la extension en Assets.h). Crea cada imagen al DOBLE del tamano en pantalla para
 que se vea nitida, y respeta la proporcion indicada.
 
-fondos/
-  menu.png       800x600  (4:3)   fondo de todos los menus
-  juego.png      800x600  (4:3)   fondo del juego (la franja de arriba, 48 px, la tapa el marcador)
-  nivel1.png     800x600  (4:3)   fondo propio del nivel 1 (opcional)
-  nivel2.png     800x600  (4:3)   fondo propio del nivel 2 (opcional)
-  nivel3.png     800x600  (4:3)   fondo propio del nivel 3 (opcional)
+fondos/   (el juego es de pantalla completa: los fondos CUBREN toda la pantalla sin deformarse
+           y se recorta lo que sobra. Recomendado 1920x1080 (16:9). Lo importante ponlo en el
+           centro: en pantallas 4:3 se recortan los lados.)
+  menu.png       1920x1080  fondo de todos los menus
+  juego.png      1920x1080  fondo del juego (el incluido es el fotograma del video del menu, a 1280x720,
+                            con un leve desenfoque y tinte lavanda para que se lean los bloques);
+                            el area de juego es el rectangulo 4:3 del centro
+                            (la franja de arriba, 48 px de 600, la tapa el marcador)
+  nivel1.png     1920x1080  fondo propio del nivel 1 (opcional)
+  nivel2.png     1920x1080  fondo propio del nivel 2 (opcional)
+  nivel3.png     1920x1080  fondo propio del nivel 3 (opcional)
 
 menu/
   logo.png                1040x280 (3.7:1)  titulo del menu principal (se muestra a 520x140)
@@ -24,11 +29,15 @@ menu/
 juego/
   pelota.png                   64x64   (1:1)    se dibuja a 14x14
   paleta.png                   440x40  (11:1)   se dibuja de 110x10 y se estira al alargarla/acortarla
-  bloque_simple.png            140x48  (35:12)  se dibuja a 70x24
+  bloque_simple.png            140x48  (35:12)  se dibuja a 70x24 (fila 1 del tablero)
+  bloque_simple_2.png ... _5   140x48           los otros 4 tonos de verde; el tablero los repite por fila
+                                                (si falta alguno se usa bloque_simple.png)
   bloque_reforzado_3.png       140x48           reforzado con 3 golpes restantes (nuevo)
   bloque_reforzado_2.png       140x48           con 2 golpes restantes
   bloque_reforzado_1.png       140x48           con 1 golpe restante (casi roto)
   bloque_metal.png             140x48           indestructible
+  (los bloques incluidos estan hechos a 280x96, el doble, que tambien vale; se pueden regenerar
+   o cambiar de color con herramientas/generar_bloques.py)
   laser.png                    8x32    (1:4)    se dibuja a 4x16
   powerup_alargar.png          76x36   (19:9)   se dibujan a 38x18
   powerup_reducir.png          76x36

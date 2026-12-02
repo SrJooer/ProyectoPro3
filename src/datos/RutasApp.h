@@ -17,11 +17,12 @@ QString carpetaDatos();
 /** Ruta completa de un archivo de datos. Si existía junto al .exe (versión anterior) se copia a la carpeta de datos. */
 QString archivoDatos(const QString &nombre);
 
-/** Recursos junto al ejecutable: Recursos/, Recursos/Musica, Recursos/Imagenes y Recursos/Fuentes. */
+/** Recursos junto al ejecutable: Recursos/, Recursos/Musica, Recursos/Imagenes, Recursos/Fuentes y Recursos/Videos. */
 QString carpetaRecursos();
 QString carpetaMusica();
 QString carpetaImagenes();
 QString carpetaFuentes();
+QString carpetaVideos();
 
 }
 

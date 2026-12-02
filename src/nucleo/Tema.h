@@ -5,7 +5,11 @@
 #include <QFont>
 #include <QString>
 
+class QImage;
 class QLabel;
+class QPainter;
+class QPixmap;
+class QRectF;
 class QPushButton;
 class QWidget;
 
@@ -17,43 +21,68 @@ class QWidget;
  */
 namespace Tema {
 
-// ---- Interfaz: paleta alegre ---------------------------------------------------
-inline const QColor FONDO("#2A1B5E");           // morado profundo
-inline const QColor PANEL("#3A2A80");
-inline const QColor BORDE("#7C69E0");
-inline const QColor ACENTO("#FFD84D");          // amarillo sol (títulos)
-inline const QColor ROSA("#FF5FA2");
-inline const QColor ROSA_CLARO("#FF86B9");
-inline const QColor AZUL("#3FA9F5");
-inline const QColor AZUL_CLARO("#69BDF8");
-inline const QColor VERDE_AGUA("#2FCB8D");
-inline const QColor VERDE_AGUA_CLARO("#54DDA6");
-inline const QColor MORADO("#8E6CFF");          // botones secundarios (volver, cerrar sesión)
-inline const QColor MORADO_CLARO("#A98BFF");
-inline const QColor EXITO("#7CFFB2");
-inline const QColor ERROR_TEXTO("#FF8FA3");
+// ---- Interfaz: paleta pastel mágica ---------------------------------------------
+inline const QColor FONDO("#6B5CA5");           // lavanda crepúsculo (fondo de menús y juego)
+inline const QColor PANEL("#5A4C94");           // paneles y tablas (un poco más oscuro que el fondo)
+inline const QColor BORDE("#C9B8FF");
+inline const QColor ACENTO("#FFE38A");          // amarillo mantequilla (títulos y destacados)
+inline const QColor CONTORNO("#3D2F5C");        // contorno oscuro suave, estilo caricatura
+inline const QColor TEXTO_BOTON("#3D2F5C");     // texto oscuro sobre botones pastel (buen contraste)
+inline const QColor VELO_VIDEO(107, 92, 165, 70); // tinte lavanda sobre el video de fondo (unifica colores y ayuda a leer)
+inline const QColor VELO(61, 47, 92, 200);      // velo semitransparente de los menús en partida
+inline const QColor ROSA("#F7A8C8");
+inline const QColor ROSA_CLARO("#FBC4DA");
+inline const QColor AZUL("#8ED8F7");
+inline const QColor AZUL_CLARO("#B5E6FA");
+inline const QColor VERDE_AGUA("#8EE0C4");
+inline const QColor VERDE_AGUA_CLARO("#B4EED9");
+inline const QColor MORADO("#C7B4F0");          // botones secundarios (volver, cerrar sesión)
+inline const QColor MORADO_CLARO("#DCCFF7");
+inline const QColor EXITO("#C8F7A8");
+inline const QColor ERROR_TEXTO("#FFB3C1");
 
 // ---- Juego -----------------------------------------------------------------
-/** Los bloques simples se pintan de un color distinto por fila (arcoíris). */
-inline const QColor BLOQUE_SIMPLE_FILAS[5] = {QColor("#FF5FA2"), QColor("#4DD6FF"), QColor("#7CFF6B"),
-                                              QColor("#B388FF"), QColor("#5B9DFF")};
-inline const QColor BLOQUE_REFORZADO[3] = {QColor("#FFD9A8"), QColor("#FF9F43"), QColor("#D9480F")}; // 1, 2 y 3 golpes restantes
-inline const QColor BLOQUE_INDESTRUCTIBLE("#6B7394");
-inline const QColor BLOQUE_INDESTRUCTIBLE_BORDE("#C3CAE8");
-inline const QColor PALETA("#FFD84D");
-inline const QColor PALETA_BORDE("#FF9F1C");
+/** Los bloques simples se pintan de un color distinto por fila (arcoíris pastel). */
+inline const QColor BLOQUE_SIMPLE_FILAS[5] = {QColor("#B0DF8A"), QColor("#8CD9A0"), QColor("#6EC59A"),
+                                              QColor("#52B67E"), QColor("#4CBBA2")};   // verdes (de lima a jade)
+inline const QColor BLOQUE_REFORZADO[3] = {QColor("#BEDCA0"), QColor("#84CC80"), QColor("#56BE78")}; // 1, 2 y 3 golpes restantes
+inline const QColor BLOQUE_INDESTRUCTIBLE("#8E9AA0");           // acero
+inline const QColor BLOQUE_INDESTRUCTIBLE_BORDE("#D4DDE0");
+inline const QColor BLOQUE_CONTORNO("#2E4A3A");                 // contorno verde bosque de los bloques
+inline const QColor PALETA("#FFE38A");
+inline const QColor PALETA_BORDE("#3D2F5C");
 inline const QColor PELOTA("#FFFFFF");
-inline const QColor PELOTA_BORDE("#FF5FA2");
-inline const QColor LASER("#FF86B9");
-inline const QColor PARED("#5ED6FF");
-inline const QColor FRANJA_HUD("#1E1347");
+inline const QColor PELOTA_BORDE("#3D2F5C");
+inline const QColor LASER("#FBC4DA");
+inline const QColor PARED("#B5E6FA");
+inline const QColor FRANJA_HUD("#3D2F5C");
+/** Power-ups que no comparten color con la interfaz. */
+inline const QColor POWERUP_PELOTAS("#9EC9FF");
+inline const QColor POWERUP_PUNTOS("#FFC46B");
+inline const QColor POWERUP_VELOCIDAD("#FFAD9E");
+
+// ---- Escala (pantalla completa) ------------------------------------------------
+/**
+ * Toda la interfaz se diseñó para 800x600. En pantalla completa se multiplica por un
+ * factor para que se vea del mismo tamaño relativo en cualquier monitor.
+ * El juego (QGraphicsView) se escala solo; esto es para los menús y botones.
+ */
+void configurarEscala(double factor);
+double escala();
+/** Convierte una medida de diseño (pensada para 800x600) a píxeles reales. */
+int px(double valorDiseno);
+/** Dibuja la imagen cubriendo todo el rectángulo sin deformarla (recorta lo que sobra). */
+void dibujarCubriendo(QPainter *pintor, const QRectF &destino, const QPixmap &imagen);
+/** Lo mismo con un fotograma de video. */
+void dibujarCubriendo(QPainter *pintor, const QRectF &destino, const QImage &imagen);
 
 // ---- Fuente ----------------------------------------------------------------
 /** Carga la fuente personalizada (Recursos/Fuentes/juego.ttf) si existe. Llamar una vez al iniciar. */
 void cargarFuentePersonalizada();
-/** Fuente del juego: la personalizada, o Comic Sans MS / Segoe Print / Trebuchet MS si no hay. */
+/** Fuente del juego: la personalizada, o Comic Sans MS / Segoe Print / Trebuchet MS si no hay.
+ *  SIN escala: se usa dentro de la escena del juego, que ya se escala completa. */
 QFont fuenteJuego(int pixeles, bool negrita = true);
-/** Lo mismo en formato de hoja de estilo: "font-family: ...; font-size: ...px; font-weight: ...;". */
+/** Lo mismo en formato de hoja de estilo, CON escala (para widgets de los menús). */
 QString fuenteCss(int pixeles, bool negrita = true);
 
 // ---- Piezas de interfaz ----------------------------------------------------

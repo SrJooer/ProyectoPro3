@@ -15,18 +15,26 @@
 
 #include <QApplication>
 #include <QMessageBox>
+#include <QShortcut>
 
 VentanaPrincipal::VentanaPrincipal(QWidget *parent)
     : QStackedWidget(parent)
 {
     setWindowTitle("Brick Breaker");
-    setFixedSize(Const::ANCHO, Const::ALTO);
+    setMinimumSize(Const::ANCHO, Const::ALTO);
     usuarioActual.username = "Invitado";
 
     audio = new GestorAudio(this);
     crearPantallas();
     conectarNavegacion();
     aplicarPreferenciasDeAudio();
+
+    // F11 y Alt+Enter alternan pantalla completa en cualquier pantalla (también jugando).
+    for (const QKeySequence &atajo : {QKeySequence(Qt::Key_F11), QKeySequence(Qt::ALT | Qt::Key_Return)}) {
+        auto *acceso = new QShortcut(atajo, this);
+        acceso->setContext(Qt::ApplicationShortcut);
+        connect(acceso, &QShortcut::activated, this, [this]() { ponerPantallaCompleta(!isFullScreen()); });
+    }
 
     setCurrentWidget(menuPrincipal);
     audio->reproducirMusica();
@@ -97,6 +105,7 @@ void VentanaPrincipal::conectarNavegacion()
     connect(pantallaNiveles, &PantallaNiveles::volverPresionado, this, &VentanaPrincipal::mostrarMenuDelJugador);
     connect(pantallaRanking, &PantallaRanking::volverPresionado, this, &VentanaPrincipal::mostrarMenuDelJugador);
     connect(pantallaTutorial, &PantallaTutorial::volverPresionado, this, &VentanaPrincipal::mostrarMenuDelJugador);
+    connect(pantallaAjustes, &PantallaAjustes::pantallaCompletaCambiada, this, &VentanaPrincipal::ponerPantallaCompleta);
     connect(pantallaAjustes, &PantallaAjustes::volverPresionado, this, [this]() {
         if (pantallaAnterior == menuJuego)
             mostrarMenuDelJugador();
@@ -123,10 +132,20 @@ void VentanaPrincipal::aplicarPreferenciasDeAudio()
     pantallaAjustes->actualizar();
 }
 
+void VentanaPrincipal::ponerPantallaCompleta(bool activa)
+{
+    if (activa)
+        showFullScreen();
+    else
+        showMaximized();
+    pantallaAjustes->mostrarPantallaCompleta(activa);
+}
+
 void VentanaPrincipal::abrirDesde(QWidget *origen, QWidget *destino)
 {
     pantallaAnterior = origen;
     pantallaAjustes->actualizar();
+    pantallaAjustes->mostrarPantallaCompleta(isFullScreen());
     setCurrentWidget(destino);
 }
 

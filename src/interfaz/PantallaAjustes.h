@@ -9,7 +9,7 @@ class QComboBox;
 class QPushButton;
 class QSlider;
 
-/** Ajustes de audio: volumen de música y efectos, silencio, pausar música y elegir canción. */
+/** Ajustes de pantalla completa y de audio: volumen de música y efectos, silencio, pausar música y elegir canción. */
 class PantallaAjustes : public PantallaBase
 {
     Q_OBJECT
@@ -18,9 +18,12 @@ public:
     explicit PantallaAjustes(GestorAudio *audio, QWidget *parent = nullptr);
     /** Sincroniza los controles con el estado actual del audio. */
     void actualizar();
+    /** Marca o desmarca la casilla de pantalla completa sin emitir la señal. */
+    void mostrarPantallaCompleta(bool activa);
 
 signals:
     void volverPresionado();
+    void pantallaCompletaCambiada(bool activa);
 
 private slots:
     void alCambiarVolumenMusica(int valor);
@@ -39,6 +42,7 @@ private:
     QSlider *deslizadorMusica = nullptr;
     QSlider *deslizadorEfectos = nullptr;
     QCheckBox *casillaSilencio = nullptr;
+    QCheckBox *casillaPantallaCompleta = nullptr;
     QPushButton *botonPausaMusica = nullptr;
     QComboBox *listaCanciones = nullptr;
     bool actualizandoControles = false;

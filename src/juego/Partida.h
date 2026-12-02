@@ -66,6 +66,8 @@ public:
     void sumarVida() override;
 
 signals:
+    void menuSolicitado(Partida::Estado estado, const QString &titulo, const QString &detalle);
+    void menuOcultado();
     void nivelCompletado(int nivel, int puntos, int segundosUsados);
     void juegoCompletado(int puntos, int segundosUsados);
     void partidaPerdida(int nivel, int puntos, int segundosUsados);

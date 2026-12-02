@@ -30,7 +30,7 @@ Hud::Hud(QGraphicsScene *escenaJuego, QObject *parent)
     textoAviso->hide();
 
     velo = escena->addRect(0, Const::ZONA_HUD, Const::ANCHO, Const::ALTO - Const::ZONA_HUD,
-                           Qt::NoPen, QBrush(QColor(26, 15, 61, 215)));
+                           Qt::NoPen, QBrush(Tema::VELO));
     velo->setZValue(100);
     velo->hide();
     textoTitulo = crearTexto(38, Tema::ACENTO, 101);

@@ -31,12 +31,14 @@ PantallaRanking::PantallaRanking(QWidget *parent)
     tablaPuntajes->setFocusPolicy(Qt::NoFocus);
     tablaPuntajes->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     tablaPuntajes->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Fixed);
-    tablaPuntajes->setColumnWidth(0, 40);
-    tablaPuntajes->setFixedHeight(268);
+    tablaPuntajes->setColumnWidth(0, Tema::px(40));
+    tablaPuntajes->verticalHeader()->setDefaultSectionSize(Tema::px(28));
+    tablaPuntajes->setFixedHeight(Tema::px(268));
     tablaPuntajes->setStyleSheet(QString(
-        "QTableWidget { background-color: %1; color: white; %2 border: 2px solid %3; gridline-color: %3; }"
-        "QHeaderView::section { background-color: %3; color: white; %2 padding: 4px; border: none; }")
-        .arg(Tema::PANEL.name(), Tema::fuenteCss(13, false), Tema::BORDE.name()));
+        "QTableWidget { background-color: %1; color: white; %2 border: %5px solid %4; gridline-color: %3; }"
+        "QHeaderView::section { background-color: %3; color: %4; %2 padding: %6px; border: none; }")
+        .arg(Tema::PANEL.name(), Tema::fuenteCss(13, false), Tema::BORDE.name(), Tema::CONTORNO.name())
+        .arg(Tema::px(3)).arg(Tema::px(4)));
 
     etiquetaTiempos = new QLabel(this);
     etiquetaTiempos->setTextFormat(Qt::RichText);
@@ -45,8 +47,8 @@ PantallaRanking::PantallaRanking(QWidget *parent)
     QPushButton *botonVolver = Tema::crearBoton(this, "VOLVER", Tema::MORADO, Tema::MORADO_CLARO, 200, 44, 17);
 
     auto *columna = new QVBoxLayout(this);
-    columna->setContentsMargins(60, 26, 60, 26);
-    columna->setSpacing(10);
+    columna->setContentsMargins(Tema::px(60), Tema::px(26), Tema::px(60), Tema::px(26));
+    columna->setSpacing(Tema::px(10));
     columna->addWidget(Tema::crearTitulo(this, "RANKING", 34));
     columna->addWidget(Tema::crearEtiqueta(this, "Mejores puntajes", 15, Tema::ACENTO));
     columna->addWidget(tablaPuntajes);

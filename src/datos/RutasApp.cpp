@@ -38,6 +38,11 @@ QString carpetaFuentes()
     return QDir(carpetaRecursos()).filePath("Fuentes");
 }
 
+QString carpetaVideos()
+{
+    return QDir(carpetaRecursos()).filePath("Videos");
+}
+
 QString carpetaMusica()
 {
     return QDir(carpetaRecursos()).filePath("Musica");

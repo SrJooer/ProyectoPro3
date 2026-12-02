@@ -20,6 +20,8 @@ class PantallaTutorial;
 /**
  * La ventana de la aplicación. Es un QStackedWidget: muestra una pantalla a la vez
  * (menú, sesión, niveles, juego...) y decide a cuál ir cuando el usuario pulsa algo.
+ * Arranca en pantalla completa; F11 (o Alt+Enter, o la casilla de Ajustes) la alterna
+ * con una ventana maximizada.
  * También es el único lugar que une las pantallas con los archivos de datos
  * (guardar puntajes, partidas, preferencias de audio).
  */
@@ -49,6 +51,7 @@ private:
     void abrirDesde(QWidget *origen, QWidget *destino);
     void mostrarMenuDelJugador();
     void registrarResultado(int nivel, int puntos, int segundosUsados, bool completado);
+    void ponerPantallaCompleta(bool activa);
 
     GestorAudio *audio = nullptr;
     Usuario usuarioActual;

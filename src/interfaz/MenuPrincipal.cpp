@@ -13,14 +13,14 @@ MenuPrincipal::MenuPrincipal(QWidget *parent)
 
     auto *columna = new QVBoxLayout();
     columna->setAlignment(Qt::AlignCenter);
-    columna->setSpacing(18);
+    columna->setSpacing(Tema::px(18));
 
     QPushButton *botonIniciar = Tema::crearBoton(this, "INICIAR SESIÓN", Tema::ROSA, Tema::ROSA_CLARO, 260, 54);
     QPushButton *botonRegistrar = Tema::crearBoton(this, "REGISTRARSE", Tema::AZUL, Tema::AZUL_CLARO, 260, 54);
     QPushButton *botonSalir = Tema::crearBoton(this, "SALIR", Tema::MORADO, Tema::MORADO_CLARO, 260, 54);
 
     columna->addWidget(Tema::crearLogo(this, "BRICK BREAKER", 56));
-    columna->addSpacing(20);
+    columna->addSpacing(Tema::px(20));
     columna->addWidget(botonIniciar, 0, Qt::AlignCenter);
     columna->addWidget(botonRegistrar, 0, Qt::AlignCenter);
     columna->addWidget(botonSalir, 0, Qt::AlignCenter);
@@ -31,7 +31,7 @@ MenuPrincipal::MenuPrincipal(QWidget *parent)
     barraInferior->addWidget(botonAjustes);
 
     auto *principal = new QVBoxLayout(this);
-    principal->setContentsMargins(20, 20, 20, 20);
+    principal->setContentsMargins(Tema::px(20), Tema::px(20), Tema::px(20), Tema::px(20));
     principal->addStretch();
     principal->addLayout(columna);
     principal->addStretch();
