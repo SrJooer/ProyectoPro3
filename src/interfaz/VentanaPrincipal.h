@@ -42,6 +42,7 @@ private slots:
     void alGuardarPartida(const PartidaGuardada &partida);
     void alCompletarNivel(int nivel, int puntos, int segundosUsados);
     void alPerderPartida(int nivel, int puntos, int segundosUsados);
+    void alTerminarModoLibre(int puntos, int segundosJugados, int oleada);
     void alVolverDelJuego();
 
 private:
@@ -50,7 +51,7 @@ private:
     void aplicarPreferenciasDeAudio();
     void abrirDesde(QWidget *origen, QWidget *destino);
     void mostrarMenuDelJugador();
-    void registrarResultado(int nivel, int puntos, int segundosUsados, bool completado);
+    void registrarResultado(int nivel, int puntos, int segundosUsados, bool completado, int oleada = 0);
     void ponerPantallaCompleta(bool activa);
 
     GestorAudio *audio = nullptr;

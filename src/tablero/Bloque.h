@@ -15,7 +15,9 @@ enum class TipoBloque {
  * un arreglo de Bloque por fila (Bloque** matriz).
  *
  * Quién puede tocar cada campo (importante por el hilo de física):
- *   - tipo y golpesRestantes: SOLO el hilo de física mientras la partida corre.
+ *   - tipo y golpesRestantes: SOLO el hilo de física mientras la partida corre
+ *                             (el hilo principal solo los toca con el motor en pausa y
+ *                             sincronizado: al construir, al guardar y al bajar filas).
  *   - tipoOriginal y premio : se fijan al construir el nivel y luego son de solo lectura.
  *   - item                  : SOLO el hilo principal (es un objeto gráfico).
  * Como cada hilo toca campos distintos, no hace falta un mutex.

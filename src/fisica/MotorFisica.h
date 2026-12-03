@@ -45,6 +45,11 @@ public:
     void dispararLaser(int id, double x, double y);
     void actualizarPaleta(const QRectF &rectPaleta);
     void fijarRapidez(double rapidez);
+    void armarBomba(bool armada);           // power-up Bomba: el próximo bloque golpeado explota
+    void fijarEscudo(bool activo);          // power-up Escudo: piso temporal bajo la paleta
+    void fijarFuego(bool activo);           // power-up Fuego: la pelota atraviesa los bloques
+    /** Modo libre: tras rellenar la matriz, permite volver a avisar si queda vacía. */
+    void reiniciarAvisoNivel();
     void pausar(bool pausa);
     /** BLOQUEANTE: espera a que el hilo termine su trabajo, borra todo y suelta la matriz. */
     void detenerYLimpiar();
@@ -66,6 +71,7 @@ signals:
     void filaDesplazada(int fila, double desplazamiento);
     void reboteSonoro(int tipo);          // ver enum Rebote
     void nivelDespejado();
+    void bombaExplotada(double x, double y);
 
 public:
     enum Rebote { Pared = 0, Paleta = 1, Metal = 2, GolpeBloque = 3 };
@@ -82,6 +88,7 @@ private:
     void moverPelotas(double paso);
     void moverProyectiles(double paso);
     void publicarResultado(const ResultadoChoque &resultado);
+    void detonarBomba(const ResultadoChoque &impacto);
     void publicarEstado();
 
     // --- Estado: solo lo toca el hilo de física ---
@@ -94,6 +101,9 @@ private:
     bool pausado = true;
     bool huboPelotas = false;
     bool nivelAvisado = false;
+    bool bombaArmada = false;
+    bool escudoActivo = false;
+    bool fuegoActivo = false;
     int contadorPasos = 0;
 
     QTimer *temporizador = nullptr;

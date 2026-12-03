@@ -16,9 +16,9 @@ const ConfiguracionNivel NIVELES[TOTAL] = {
     // ------------------------------------------------------------------ Nivel 1
     {
         "Muro estándar",
-        "Bloques de un solo golpe y velocidad constante.",
+        "Bloques de un solo golpe, velocidad constante y power-ups básicos.",
         200, 380, 0, 380,
-        0u,
+        bit(TipoPowerUp::AlargarPaleta) | bit(TipoPowerUp::PelotaExtra) | bit(TipoPowerUp::VidaExtra),
         false,
         {0, 0, 0, 0, 0, 0, 0, 0},
         2,
@@ -50,7 +50,8 @@ const ConfiguracionNivel NIVELES[TOTAL] = {
         "Muro blindado",
         "Bloques reforzados, obstáculos metálicos y power-ups.",
         270, 420, 0, 420,
-        bit(TipoPowerUp::AlargarPaleta) | bit(TipoPowerUp::Velocidad) | bit(TipoPowerUp::VidaExtra),
+        bit(TipoPowerUp::AlargarPaleta) | bit(TipoPowerUp::Velocidad) | bit(TipoPowerUp::VidaExtra)
+            | bit(TipoPowerUp::PelotaExtra) | bit(TipoPowerUp::Laser),
         false,
         {0, 0, 0, 0, 0, 0, 0, 0},
         2,

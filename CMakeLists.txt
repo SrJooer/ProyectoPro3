@@ -66,6 +66,7 @@ qt_add_executable(BrickBreaker
     # Reglas y pantalla del juego
     src/juego/Hud.h             src/juego/Hud.cpp
     src/juego/Partida.h         src/juego/Partida.cpp
+    src/juego/ModoLibre.h       src/juego/ModoLibre.cpp
     src/juego/Juego.h           src/juego/Juego.cpp
     src/juego/MenuEnPartida.h   src/juego/MenuEnPartida.cpp
 

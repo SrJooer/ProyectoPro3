@@ -43,6 +43,7 @@ Juego::Juego(GestorAudio *audio, QWidget *parent)
     connect(partida, &Partida::nivelCompletado, this, &Juego::nivelCompletado);
     connect(partida, &Partida::juegoCompletado, this, &Juego::juegoCompletado);
     connect(partida, &Partida::partidaPerdida, this, &Juego::partidaPerdida);
+    connect(partida, &Partida::modoLibreTerminado, this, &Juego::modoLibreTerminado);
 
     // Menú con botones, encima del área de juego (la franja del marcador queda visible).
     menuPartida = new MenuEnPartida(this);
@@ -58,6 +59,7 @@ Juego::Juego(GestorAudio *audio, QWidget *parent)
                 case Partida::Estado::Victoria:        modo = MenuEnPartida::Modo::Victoria; break;
                 default: break;
                 }
+                menuPartida->configurarModoLibre(partida->esModoLibre());
                 menuPartida->mostrar(modo, titulo, detalle);
             });
     connect(partida, &Partida::menuOcultado, menuPartida, &QWidget::hide);
@@ -69,6 +71,7 @@ Juego::Juego(GestorAudio *audio, QWidget *parent)
     connect(menuPartida, &MenuEnPartida::siguientePresionado, this, [this]() { partida->accionPrincipal(); });
     connect(menuPartida, &MenuEnPartida::menuPresionado, this, [this]() {
         if (puedeSalirAlMenu()) {
+            partida->abandonar();       // modo libre: el puntaje de la partida que se deja va al ranking
             partida->detener();
             emit volverAlMenu();
         }
@@ -226,6 +229,12 @@ void Juego::continuarPartida(const PartidaGuardada &guardada)
     setFocus();
 }
 
+void Juego::iniciarModoLibre()
+{
+    partida->iniciarModoLibre();
+    setFocus();
+}
+
 void Juego::detener()
 {
     partida->detener();
@@ -265,11 +274,12 @@ void Juego::keyPressEvent(QKeyEvent *evento)
             partida->reiniciarNivel();
         break;
     case Qt::Key_G:
-        if (estado == Partida::Estado::Pausa)
+        if (estado == Partida::Estado::Pausa && !partida->esModoLibre())
             emit guardarPartidaSolicitado(partida->capturarEstado());
         break;
     case Qt::Key_M:
         if (puedeSalirAlMenu()) {
+            partida->abandonar();
             partida->detener();
             emit volverAlMenu();
         }

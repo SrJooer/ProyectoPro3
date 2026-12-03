@@ -86,9 +86,10 @@ inline constexpr const char *LASER = "juego/laser.png";
 
 /**
  * Power-ups (cápsulas que caen). Recomendado 76x36 px (≈19:9); se dibujan a 38x18.
- * Mismo orden que el enum TipoPowerUp: alargar, reducir, pelota extra, láser, puntos x2, vida extra, velocidad.
+ * Mismo orden que el enum TipoPowerUp: alargar, reducir, pelota extra, láser, puntos x2, vida extra, velocidad,
+ * y los del modo libre: bomba, escudo, congelar y fuego.
  */
-inline constexpr const char *POWERUP[7] = {
+inline constexpr const char *POWERUP[11] = {
     "juego/powerup_alargar.png",
     "juego/powerup_reducir.png",
     "juego/powerup_pelota_extra.png",
@@ -96,6 +97,10 @@ inline constexpr const char *POWERUP[7] = {
     "juego/powerup_puntos_x2.png",
     "juego/powerup_vida.png",
     "juego/powerup_velocidad.png",
+    "juego/powerup_bomba.png",
+    "juego/powerup_escudo.png",
+    "juego/powerup_congelar.png",
+    "juego/powerup_fuego.png",
 };
 
 // ---------------------------------------------------------------------------

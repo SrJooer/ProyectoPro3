@@ -31,6 +31,8 @@ public:
     bool rebotarParedes(const QRectF &area);   // true si rebotó; si cae por abajo, viva = false
     bool rebotarPaleta(const QRectF &paleta);  // el ángulo depende del punto de impacto
     bool colisionarRect(const QRectF &rect);   // círculo contra rectángulo (bloques)
+    bool tocaRect(const QRectF &rect) const;   // solo detecta el contacto, sin rebotar (pelota de fuego)
+    bool rebotarEscudo(double yEscudo);        // piso temporal: la devuelve hacia arriba
 
     int id() const { return identificador; }
     double x() const { return posX; }

@@ -20,6 +20,8 @@ public:
 
     int id() const { return identificador; }
     void colocar(double x, double y);
+    /** Pelota de fuego: muestra u oculta un aura naranja detrás de la pelota. */
+    void setFuego(bool activo);
 
     static int vivas() { return contador; }
 
@@ -27,6 +29,7 @@ private:
     int identificador;
     QGraphicsScene *escena;
     Sprite *circulo = nullptr;
+    Sprite *aura = nullptr;     // hija del círculo: se mueve y se borra con él
 
     static int contador;
 };

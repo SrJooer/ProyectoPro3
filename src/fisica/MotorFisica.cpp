@@ -98,6 +98,26 @@ void MotorFisica::fijarRapidez(double rapidez)
     }, false);
 }
 
+void MotorFisica::armarBomba(bool armada)
+{
+    ejecutar([this, armada]() { bombaArmada = armada; }, false);
+}
+
+void MotorFisica::fijarEscudo(bool activo)
+{
+    ejecutar([this, activo]() { escudoActivo = activo; }, false);
+}
+
+void MotorFisica::fijarFuego(bool activo)
+{
+    ejecutar([this, activo]() { fuegoActivo = activo; }, false);
+}
+
+void MotorFisica::reiniciarAvisoNivel()
+{
+    ejecutar([this]() { nivelAvisado = false; }, false);
+}
+
 void MotorFisica::pausar(bool pausa)
 {
     ejecutar([this, pausa]() {
@@ -129,6 +149,7 @@ void MotorFisica::limpiarInterno()
         delete proyectiles.desencolar();
     matriz = nullptr;
     huboPelotas = false;
+    bombaArmada = false;   // la bomba se pierde con la vida; escudo y fuego los vuelve a fijar la partida
 }
 
 // =============================================================================
@@ -195,13 +216,18 @@ void MotorFisica::moverPelotas(double paso)
         Pelota *pelota = pelotas.desencolar();
 
         pelota->mover(paso);
+        if (escudoActivo && pelota->rebotarEscudo(Const::ESCUDO_Y))
+            emit reboteSonoro(Pared);
         if (pelota->rebotarParedes(areaJuego))
             emit reboteSonoro(Pared);
 
         if (pelota->estaViva()) {
             if (pelota->rebotarPaleta(paleta))
                 emit reboteSonoro(Paleta);
-            publicarResultado(matriz->chocarPelota(*pelota));
+            const ResultadoChoque resultado = matriz->chocarPelota(*pelota, fuegoActivo);
+            publicarResultado(resultado);
+            if (bombaArmada && resultado.tipo != ResultadoChoque::Tipo::Ninguno)
+                detonarBomba(resultado);
         }
 
         if (pelota->estaViva()) {
@@ -254,6 +280,17 @@ void MotorFisica::publicarResultado(const ResultadoChoque &resultado)
     }
 }
 
+/** La bomba armada estalla en el bloque que acaba de golpear la pelota: 3x3 celdas, metálicos incluidos. */
+void MotorFisica::detonarBomba(const ResultadoChoque &impacto)
+{
+    bombaArmada = false;
+    ResultadoChoque destruidos[9];
+    const int cantidad = matriz->explotar(impacto.fila, impacto.columna, destruidos);
+    for (int i = 0; i < cantidad; ++i)
+        publicarResultado(destruidos[i]);
+    emit bombaExplotada(impacto.centroX, impacto.centroY);
+}
+
 /** Envía a la pantalla la posición actual de cada pelota, proyectil y fila móvil. */
 void MotorFisica::publicarEstado()
 {
@@ -263,7 +300,7 @@ void MotorFisica::publicarEstado()
     proyectiles.paraCada([this](Proyectil *proyectil) {
         emit proyectilMovido(proyectil->id(), proyectil->x(), proyectil->y());
     });
-    for (int fila = 0; fila < Const::FILAS; ++fila) {
+    for (int fila = 0; fila < matriz->numFilas(); ++fila) {
         if (matriz->filaSeMueve(fila))
             emit filaDesplazada(fila, matriz->desplazamientoFila(fila));
     }

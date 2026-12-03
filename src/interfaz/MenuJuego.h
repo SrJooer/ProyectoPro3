@@ -8,18 +8,20 @@
 class QLabel;
 class QPushButton;
 
-/** Menú del jugador con sesión iniciada: jugar, continuar, ranking, tutorial y ajustes. */
+/** Menú del jugador con sesión iniciada: modo historia, modo libre, continuar, ranking, tutorial y ajustes. */
 class MenuJuego : public PantallaBase
 {
     Q_OBJECT
 
 public:
     explicit MenuJuego(QWidget *parent = nullptr);
-    void establecerUsuario(const Usuario &usuario);
+    /** "recordLibre" es el mejor puntaje del jugador en el modo libre (-1 si no ha jugado). */
+    void establecerUsuario(const Usuario &usuario, int recordLibre);
     void mostrarBotonContinuar(bool visible);
 
 signals:
-    void jugarPresionado();
+    void modoHistoriaPresionado();
+    void modoLibrePresionado();
     void continuarPresionado();
     void rankingPresionado();
     void tutorialPresionado();

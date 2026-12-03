@@ -21,6 +21,8 @@ public:
     enum class Modo { Pausa, NivelCompletado, Derrota, Victoria };
 
     explicit MenuEnPartida(QWidget *parent = nullptr);
+    /** En el modo libre no se puede guardar y "reiniciar" empieza una partida nueva. */
+    void configurarModoLibre(bool activo);
     void mostrar(Modo modo, const QString &titulo, const QString &detalle);
 
 signals:
@@ -43,6 +45,7 @@ private:
     QPushButton *botonGuardar = nullptr;
     QPushButton *botonSiguiente = nullptr;
     QPushButton *botonMenu = nullptr;
+    bool modoLibre = false;
 };
 
 #endif

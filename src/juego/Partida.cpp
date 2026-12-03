@@ -8,13 +8,20 @@
 #include "Tema.h"
 #include "VistasMoviles.h"
 
+#include <QBrush>
 #include <QCoreApplication>
+#include <QGraphicsEllipseItem>
+#include <QGraphicsLineItem>
+#include <QGraphicsRectItem>
+#include <QGraphicsScene>
+#include <QPen>
 #include <QRandomGenerator>
 #include <QThread>
 #include <QTimer>
 
 #include <algorithm>
 #include <cmath>
+#include <initializer_list>
 
 namespace {
 constexpr double ANGULO_LANZAMIENTO_MAX = 0.35;   // radianes (~20 grados) a cada lado de la vertical
@@ -50,7 +57,23 @@ Partida::Partida(QGraphicsScene *escenaJuego, Hud *panel, GestorAudio *sonidos, 
     connect(motor, &MotorFisica::filaDesplazada, this, &Partida::alDesplazarFila);
     connect(motor, &MotorFisica::reboteSonoro, this, &Partida::alRebotar);
     connect(motor, &MotorFisica::nivelDespejado, this, &Partida::alDespejarNivel);
+    connect(motor, &MotorFisica::bombaExplotada, this, &Partida::alExplotarBomba);
     hiloFisica->start();
+
+    // Elementos del modo libre y de los power-ups nuevos (ocultos hasta que hagan falta).
+    const double yPeligro = Const::GRILLA_Y + (Const::FILAS_MODO_LIBRE - 1) * (Const::BLOQUE_ALTO + Const::BLOQUE_SEP)
+                            - Const::BLOQUE_SEP / 2;
+    lineaPeligro = escena->addLine(4, yPeligro, Const::ANCHO - 4, yPeligro, QPen(Tema::LINEA_PELIGRO, 2, Qt::DashLine));
+    lineaPeligro->setZValue(1);
+    lineaPeligro->hide();
+    lineaEscudo = escena->addLine(4, Const::ESCUDO_Y, Const::ANCHO - 4, Const::ESCUDO_Y,
+                                  QPen(Tema::ESCUDO, 4, Qt::SolidLine, Qt::RoundCap));
+    lineaEscudo->setZValue(7);
+    lineaEscudo->hide();
+    veloCaos = escena->addRect(0, Const::ZONA_HUD, Const::ANCHO, Const::ALTO - Const::ZONA_HUD, Qt::NoPen,
+                               QBrush(Tema::CAOS));
+    veloCaos->setZValue(-1);      // detrás de los bloques, encima del fondo
+    veloCaos->hide();
 
     // Temporizador de la interfaz: mueve la paleta, los power-ups y el cronómetro (~60 veces por segundo).
     temporizador = new QTimer(this);
@@ -71,6 +94,11 @@ Partida::~Partida()
 
     delete paleta;
     paleta = nullptr;
+
+    for (QGraphicsItem *elemento : std::initializer_list<QGraphicsItem *>{lineaPeligro, lineaEscudo, veloCaos}) {
+        escena->removeItem(elemento);
+        delete elemento;
+    }
 }
 
 // =============================================================================
@@ -93,11 +121,25 @@ void Partida::limpiarNivel()
 
     vaciarVistasYPowerUps();
     efectos.deshacerTodos();
+    bombaLista = false;
     if (paleta)
-        paleta->fijarAncho(Const::PALETA_ANCHO);
+        aplicarEfectos();               // paleta normal, sin escudo ni fuego
+    if (veloCaos)
+        veloCaos->hide();
 
     delete matriz;
     matriz = nullptr;
+}
+
+/** Ajusta lo que cambia entre el modo historia y el modo libre (HUD, línea de peligro...). */
+void Partida::prepararModo(bool libreActivo)
+{
+    modoLibre = libreActivo;
+    puntajeRegistrado = false;
+    lineaPeligro->setVisible(libreActivo);
+    veloCaos->hide();
+    hud->configurarModoLibre(libreActivo);
+    hudVidas = hudPuntos = hudSegundos = hudMultiplicador = hudNivel = hudOleada = hudCombo = -1;
 }
 
 /** Elige el diseño del nivel al azar, sin repetir el último que se jugó de ese nivel. */
@@ -118,6 +160,7 @@ int Partida::elegirVariante(const Niveles::ConfiguracionNivel &configuracion, in
 void Partida::iniciarNivel(int numeroNivel, int puntosAcumulados, int vidasRestantes, int variante)
 {
     limpiarNivel();
+    prepararModo(false);
 
     nivelActual = std::clamp(numeroNivel, 1, Niveles::TOTAL);
     const Niveles::ConfiguracionNivel &configuracion = Niveles::configuracion(nivelActual);
@@ -146,6 +189,7 @@ void Partida::iniciarNivel(int numeroNivel, int puntosAcumulados, int vidasResta
 void Partida::continuarPartida(const PartidaGuardada &guardada)
 {
     limpiarNivel();
+    prepararModo(false);
 
     nivelActual = std::clamp(guardada.nivel, 1, Niveles::TOTAL);
     const Niveles::ConfiguracionNivel &configuracion = Niveles::configuracion(nivelActual);
@@ -170,11 +214,56 @@ void Partida::continuarPartida(const PartidaGuardada &guardada)
     refrescarHud();
 }
 
+/**
+ * MODO LIBRE: matriz de 17 filas que empieza con 5 filas generadas al azar.
+ * Sin tiempo límite: dura hasta perder las 3 vidas o hasta que un bloque llegue abajo.
+ */
+void Partida::iniciarModoLibre()
+{
+    limpiarNivel();
+    prepararModo(true);
+
+    nivelActual = Niveles::NIVEL_MODO_LIBRE;
+    libre.reiniciar();
+    vidas = Const::VIDAS_INICIALES;
+    puntos = 0;
+    puntosAlEmpezarNivel = 0;
+    segundosRestantes = 0;
+    segundosUsados = 0;
+    segundosDeJuego = 0;
+    rapidezActual = libre.rapidez();
+
+    matriz = new MatrizBloques(escena);
+    matriz->construirVacia(Const::FILAS_MODO_LIBRE, TODOS_LOS_POWERUPS);
+    for (int i = 0; i < Const::FILAS_INICIALES_LIBRE; ++i) {
+        int codigos[Const::COLUMNAS];
+        libre.generarFila(codigos);
+        matriz->bajarUnaFila(codigos, libre.probabilidadPremio());
+    }
+
+    hud->ocultarMensaje();
+    reiniciarMotor();
+    prepararPelotaPegada();
+    aplicarEfectos();
+    refrescarHud();
+}
+
 void Partida::reiniciarNivel()
 {
     if (estadoActual == Estado::Inactiva)
         return;
+    if (modoLibre) {
+        abandonar();                    // la partida que se deja también cuenta para el ranking
+        iniciarModoLibre();
+        return;
+    }
     iniciarNivel(nivelActual, puntosAlEmpezarNivel, Const::VIDAS_INICIALES, varianteActual);
+}
+
+void Partida::abandonar()
+{
+    if (modoLibre && !puntajeRegistrado && estadoActual != Estado::Inactiva && puntos > 0)
+        registrarModoLibre();
 }
 
 /** Libera todo y deja la partida inactiva (al volver al menú o cerrar). */
@@ -199,6 +288,8 @@ void Partida::reiniciarMotor()
     motor->cargarNivel(matriz, rapidezActual);
     motor->actualizarPaleta(paleta->rect());
     motor->pausar(true);
+    bombaLista = false;              // el motor la descartó al limpiarse
+    aplicarEfectos();                // vuelve a enviarle escudo y fuego, si siguen activos
     nivelActivo = true;
 }
 
@@ -294,7 +385,7 @@ void Partida::seguirRaton(double xEscena)
 PartidaGuardada Partida::capturarEstado()
 {
     PartidaGuardada guardada;
-    if (!matriz)
+    if (!matriz || modoLibre)       // el modo libre no se guarda
         return guardada;
 
     motor->pausar(true);
@@ -326,19 +417,22 @@ void Partida::actualizar()
     if (estadoActual == Estado::Esperando && pelotaPegada) {
         pelotaPegada->colocar(paleta->centroX(), paleta->arriba() - Const::PELOTA_RADIO - 1);
     } else if (estadoActual == Estado::Jugando) {
-        segundosRestantes -= dt;
+        if (!modoLibre)
+            segundosRestantes -= dt;
         segundosUsados += dt;
         segundosDeJuego += dt;
         enfriamientoLaser = std::max(0.0, enfriamientoLaser - dt);
 
         if (efectos.actualizar(dt))
             aplicarEfectos();
-        hud->mostrarEfectos(efectos.resumenParaHud());
+        hud->mostrarEfectos(textoEfectos());
 
         actualizarRapidez();
         moverPowerUps(dt);
 
-        if (segundosRestantes <= 0) {
+        if (modoLibre) {
+            actualizarModoLibre(dt);        // bajada, caos y lluvia de premios (sin tiempo límite)
+        } else if (segundosRestantes <= 0) {
             segundosRestantes = 0;
             terminarPartida("TIEMPO AGOTADO");
         }
@@ -352,9 +446,12 @@ void Partida::actualizar()
  */
 void Partida::actualizarRapidez()
 {
-    const Niveles::ConfiguracionNivel &configuracion = Niveles::configuracion(nivelActual);
-    const double rapidezNivel = std::min(configuracion.rapidezMaxima,
-                                         configuracion.rapidezInicial + configuracion.aceleracion * segundosDeJuego);
+    double rapidezNivel = libre.rapidez();          // modo libre: sube con la oleada
+    if (!modoLibre) {
+        const Niveles::ConfiguracionNivel &configuracion = Niveles::configuracion(nivelActual);
+        rapidezNivel = std::min(configuracion.rapidezMaxima,
+                                configuracion.rapidezInicial + configuracion.aceleracion * segundosDeJuego);
+    }
     const double objetivo = rapidezNivel * efectos.factorVelocidad();
     if (std::fabs(objetivo - rapidezActual) >= 1.0) {
         rapidezActual = objetivo;
@@ -399,8 +496,29 @@ void Partida::atrapar(PowerUp *powerUp)
 
 void Partida::activarEfectoTemporal(TipoPowerUp tipo)
 {
-    efectos.activar(tipo, Const::DURACION_EFECTO);
+    // En el modo caos los efectos duran menos: llegan tantos que se van turnando.
+    const double factor = modoLibre ? libre.factorDuracionEfectos() : 1.0;
+    efectos.activar(tipo, duracionDe(tipo) * factor);
     aplicarEfectos();
+}
+
+double Partida::duracionDe(TipoPowerUp tipo) const
+{
+    switch (tipo) {
+    case TipoPowerUp::Fuego:    return Const::DURACION_FUEGO;
+    case TipoPowerUp::Congelar: return Const::DURACION_CONGELAR;
+    default:                    return Const::DURACION_EFECTO;
+    }
+}
+
+/** La bomba no tiene duración: queda armada hasta que la pelota toque un bloque. */
+void Partida::armarBomba()
+{
+    if (!nivelActivo)
+        return;
+    bombaLista = true;
+    motor->armarBomba(true);
+    hud->mostrarEfectos(textoEfectos());
 }
 
 void Partida::agregarPelotasExtra(int cantidad)
@@ -417,16 +535,38 @@ void Partida::sumarVida()
     sonido(static_cast<int>(GestorAudio::Efecto::VidaExtra));
 }
 
-/** Aplica a la paleta el resultado combinado de los efectos activos. */
+/**
+ * Aplica el resultado combinado de los efectos activos: ancho de la paleta, escudo y fuego
+ * (estos dos se le envían al motor, que es quien hace rebotar y romper).
+ */
 void Partida::aplicarEfectos()
 {
     paleta->fijarAncho(Const::PALETA_ANCHO * efectos.factorAncho());
-    hud->mostrarEfectos(efectos.resumenParaHud());
+
+    const bool escudo = efectos.escudoActivo();
+    const bool fuego = efectos.fuegoActivo();
+    motor->fijarEscudo(escudo);
+    motor->fijarFuego(fuego);
+    lineaEscudo->setVisible(escudo);
+    vistasPelotas.paraCada([fuego](VistaPelota *vista) { vista->setFuego(fuego); });
+
+    hud->mostrarEfectos(textoEfectos());
 }
 
+/** Efectos para el HUD: los temporales de la pila y, si la hay, la bomba armada. */
+QString Partida::textoEfectos() const
+{
+    QString texto = efectos.resumenParaHud();
+    if (bombaLista)
+        texto = texto.isEmpty() ? QString("BOMBA") : QString("BOMBA   ") + texto;
+    return texto;
+}
+
+/** Puntos = base x (puntos dobles) x (combo, solo en el modo libre). */
 void Partida::sumarPuntos(int puntosBase)
 {
-    puntos += puntosBase * efectos.multiplicadorPuntos();
+    const int combo = modoLibre ? libre.multiplicadorCombo() : 1;
+    puntos += puntosBase * efectos.multiplicadorPuntos() * combo;
 }
 
 // =============================================================================
@@ -446,6 +586,7 @@ VistaPelota *Partida::buscarVistaPelota(int id) const
 void Partida::crearVistaPelota(int id)
 {
     VistaPelota *vista = new VistaPelota(id, escena);
+    vista->setFuego(efectos.fuegoActivo());
     vistasPelotas.encolar(vista);
 }
 
@@ -530,6 +671,8 @@ void Partida::alQuedarseSinPelotas()
 
     --vidas;
     sonido(static_cast<int>(GestorAudio::Efecto::VidaPerdida));
+    if (modoLibre)
+        libre.registrarVidaPerdida();    // el combo se corta
     efectos.deshacerTodos();
     aplicarEfectos();
     while (!powerUpsCayendo.estaVacia())
@@ -575,10 +718,24 @@ void Partida::alDestruirBloque(int fila, int columna, int premio, double centroX
     if (!nivelActivo || !matriz)
         return;
 
-    const bool eraReforzado = matriz->tipoOriginalDe(fila, columna) == TipoBloque::Reforzado;
-    sumarPuntos(eraReforzado ? Const::PUNTOS_ROMPER_REFORZADO : Const::PUNTOS_BLOQUE_SIMPLE);
+    const TipoBloque original = matriz->tipoOriginalDe(fila, columna);
+    int puntosBase = Const::PUNTOS_BLOQUE_SIMPLE;
+    if (original == TipoBloque::Reforzado)
+        puntosBase = Const::PUNTOS_ROMPER_REFORZADO;
+    else if (original == TipoBloque::Indestructible)    // solo la bomba rompe metálicos
+        puntosBase = Const::PUNTOS_ROMPER_METAL;
+    sumarPuntos(puntosBase);
     matriz->liberarBloqueGrafico(fila, columna);
     sonido(static_cast<int>(GestorAudio::Efecto::BloqueDestruido));
+
+    if (modoLibre) {
+        if (libre.registrarBloqueDestruido())          // el medidor se llenó
+            entrarCaos();
+        // En el caos casi todo suelta premio: también los bloques que no traían uno.
+        if (libre.enCaos() && premio < 0 && original != TipoBloque::Indestructible
+            && QRandomGenerator::global()->generateDouble() < Const::PROBABILIDAD_PREMIO_EXTRA_CAOS)
+            premio = static_cast<int>(premioAlAzar(true));
+    }
 
     if (premio >= 0 && premio < static_cast<int>(TipoPowerUp::Cantidad)) {
         PowerUp *nuevo = PowerUp::crear(static_cast<TipoPowerUp>(premio), centroX, centroY, escena);
@@ -599,7 +756,11 @@ void Partida::alRebotar(int tipoRebote)
         return;
     switch (tipoRebote) {
     case MotorFisica::Pared:        sonido(static_cast<int>(GestorAudio::Efecto::ReboteParedes)); break;
-    case MotorFisica::Paleta:       sonido(static_cast<int>(GestorAudio::Efecto::RebotePaleta)); break;
+    case MotorFisica::Paleta:
+        sonido(static_cast<int>(GestorAudio::Efecto::RebotePaleta));
+        if (modoLibre)
+            libre.registrarRebotePaleta();          // tocar la paleta corta el combo
+        break;
     case MotorFisica::Metal:        sonido(static_cast<int>(GestorAudio::Efecto::GolpeMetal)); break;
     case MotorFisica::GolpeBloque:  sonido(static_cast<int>(GestorAudio::Efecto::GolpeBloque)); break;
     default: break;
@@ -608,8 +769,40 @@ void Partida::alRebotar(int tipoRebote)
 
 void Partida::alDespejarNivel()
 {
-    if (nivelActivo && estadoActual == Estado::Jugando)
-        terminarNivelConExito();
+    if (!nivelActivo || estadoActual != Estado::Jugando)
+        return;
+    if (modoLibre) {
+        // Modo libre: dejar la matriz vacía da un bonus y entran de golpe filas nuevas.
+        const int bonus = Const::PUNTOS_MURO_DESPEJADO * libre.oleada();
+        puntos += bonus;
+        hud->mostrarAviso(QString("¡MURO DESPEJADO! +%1").arg(bonus), Tema::EXITO);
+        bajarFilas(Const::FILAS_INICIALES_LIBRE, false);
+        return;
+    }
+    terminarNivelConExito();
+}
+
+/** La bomba estalló: aviso, sonido y un destello que se borra solo. */
+void Partida::alExplotarBomba(double x, double y)
+{
+    if (!nivelActivo)
+        return;
+    bombaLista = false;
+    hud->mostrarEfectos(textoEfectos());
+    hud->mostrarAviso("¡BUM!", Tema::POWERUP_BOMBA);
+    sonido(static_cast<int>(GestorAudio::Efecto::GolpeMetal));
+
+    constexpr double RADIO = 1.6 * (Const::BLOQUE_ANCHO + Const::BLOQUE_SEP);
+    QColor color = Tema::POWERUP_BOMBA;
+    color.setAlpha(140);
+    QGraphicsEllipseItem *destello = escena->addEllipse(x - RADIO, y - RADIO, 2 * RADIO, 2 * RADIO,
+                                                         QPen(Tema::ACENTO, 3), QBrush(color));
+    destello->setZValue(9);
+    QGraphicsScene *escenaJuego = escena;
+    QTimer::singleShot(220, this, [escenaJuego, destello]() {
+        escenaJuego->removeItem(destello);
+        delete destello;
+    });
 }
 
 // =============================================================================
@@ -650,8 +843,128 @@ void Partida::terminarPartida(const QString &titulo)
     motor->pausar(true);
     estadoActual = Estado::Derrota;
     sonido(static_cast<int>(GestorAudio::Efecto::GameOver));
+    if (modoLibre) {
+        const int segundos = static_cast<int>(segundosUsados);
+        emit menuSolicitado(Estado::Derrota, titulo,
+                            QString("Puntos: %1\nOleada %2   Tiempo %3:%4")
+                                .arg(puntos).arg(libre.oleada())
+                                .arg(segundos / 60, 2, 10, QChar('0')).arg(segundos % 60, 2, 10, QChar('0')));
+        registrarModoLibre();
+        return;
+    }
     emit menuSolicitado(Estado::Derrota, titulo, QString("Puntos: %1").arg(puntos));
     emit partidaPerdida(nivelActual, puntos, static_cast<int>(std::round(segundosUsados)));
+}
+
+// =============================================================================
+// Modo libre
+// =============================================================================
+
+/** Un cuadro del modo libre: reloj de bajada, caos (tinte que late) y lluvia de power-ups. */
+void Partida::actualizarModoLibre(double dt)
+{
+    const EventosModoLibre eventos = libre.avanzar(dt, efectos.congelado());
+
+    if (eventos.terminaCaos)
+        salirCaos();
+    if (eventos.soltarPremio)
+        soltarPremioDelCielo();
+
+    if (libre.enCaos()) {
+        faseCaos += dt;
+        QColor tinte = Tema::CAOS;
+        tinte.setAlpha(35 + static_cast<int>(25 * (1 + std::sin(faseCaos * 5))));
+        veloCaos->setBrush(QBrush(tinte));
+    }
+
+    if (eventos.bajarFila)
+        bajarFilas(1, true);
+}
+
+/**
+ * Baja la matriz "cantidad" filas. Es el punto delicado entre los dos hilos:
+ *  1) Se pausa el motor y se ESPERA a que lo confirme (sincronizar): desde ahí el hilo de
+ *     física no toca la matriz.
+ *  2) Se atienden las señales que el motor ya había enviado, con los índices de fila viejos
+ *     (si no, un "bloque destruido en la fila 5" llegaría después y borraría otro bloque).
+ *  3) Se rotan las filas (MatrizBloques::bajarUnaFila) y se reanuda el motor.
+ */
+void Partida::bajarFilas(int cantidad, bool cuentaParaOleada)
+{
+    if (!matriz)
+        return;
+    motor->pausar(true);
+    motor->sincronizar();
+    QCoreApplication::sendPostedEvents(this, QEvent::MetaCall);
+
+    // Esas señales pudieron cambiar el estado (por ejemplo, se perdió la última pelota).
+    if (!nivelActivo || !matriz || (estadoActual != Estado::Jugando && estadoActual != Estado::Esperando))
+        return;
+
+    bool llegaronAbajo = false;
+    for (int i = 0; i < cantidad && !llegaronAbajo; ++i) {
+        int codigos[Const::COLUMNAS];
+        libre.generarFila(codigos);
+        llegaronAbajo = matriz->bajarUnaFila(codigos, libre.probabilidadPremio());
+
+        if (cuentaParaOleada) {
+            const ResultadoBajada resultado = libre.contarBajada();
+            if (resultado.subeOleada)
+                hud->mostrarAviso(QString("OLEADA %1").arg(libre.oleada()), Tema::ACENTO);
+            if (resultado.empiezaCaos)
+                entrarCaos();
+        }
+    }
+    motor->reiniciarAvisoNivel();
+
+    if (llegaronAbajo) {
+        terminarPartida("¡LOS BLOQUES LLEGARON!");
+        return;
+    }
+    if (estadoActual == Estado::Jugando)
+        motor->pausar(false);
+}
+
+void Partida::entrarCaos()
+{
+    faseCaos = 0;
+    veloCaos->show();
+    hud->mostrarAviso(libre.esCaosPermanente() ? "¡CAOS TOTAL!" : "¡MODO CAOS!", Tema::CAOS);
+    sonido(static_cast<int>(GestorAudio::Efecto::NivelCompletado));
+}
+
+void Partida::salirCaos()
+{
+    veloCaos->hide();
+    hud->mostrarAviso("FIN DEL CAOS", Tema::BORDE);
+}
+
+/** Lluvia del caos: un power-up al azar cae desde arriba en una columna al azar. */
+void Partida::soltarPremioDelCielo()
+{
+    const double x = 40 + QRandomGenerator::global()->generateDouble() * (Const::ANCHO - 80);
+    PowerUp *nuevo = PowerUp::crear(premioAlAzar(true), x, Const::ZONA_HUD + 14, escena);
+    if (nuevo)
+        powerUpsCayendo.encolar(nuevo);
+}
+
+/** Cualquier power-up al azar. En el caos se excluye la vida extra, que si no lloverían vidas. */
+TipoPowerUp Partida::premioAlAzar(bool sinVidaExtra) const
+{
+    const int total = static_cast<int>(TipoPowerUp::Cantidad);
+    int tipo = QRandomGenerator::global()->bounded(sinVidaExtra ? total - 1 : total);
+    if (sinVidaExtra && tipo >= static_cast<int>(TipoPowerUp::VidaExtra))
+        ++tipo;                     // salta la vida extra
+    return static_cast<TipoPowerUp>(tipo);
+}
+
+/** El modo libre no se guarda: solo su puntaje entra al ranking (una vez por partida). */
+void Partida::registrarModoLibre()
+{
+    if (puntajeRegistrado)
+        return;
+    puntajeRegistrado = true;
+    emit modoLibreTerminado(puntos, static_cast<int>(std::round(segundosUsados)), libre.oleada());
 }
 
 // =============================================================================
@@ -661,6 +974,26 @@ void Partida::terminarPartida(const QString &titulo)
 /** Actualiza el HUD solo si algún dato cambió (evita recalcular textos 60 veces por segundo). */
 void Partida::refrescarHud()
 {
+    if (modoLibre) {
+        const int segundosJugados = static_cast<int>(segundosUsados);
+        const int multiplicador = efectos.multiplicadorPuntos();
+        const int combo = libre.multiplicadorCombo();
+        if (vidas != hudVidas || puntos != hudPuntos || segundosJugados != hudSegundos
+            || multiplicador != hudMultiplicador || libre.oleada() != hudOleada || combo != hudCombo) {
+            hudVidas = vidas;
+            hudPuntos = puntos;
+            hudSegundos = segundosJugados;
+            hudMultiplicador = multiplicador;
+            hudOleada = libre.oleada();
+            hudCombo = combo;
+            hud->actualizarLibre(vidas, libre.oleada(), segundosJugados, puntos, multiplicador, combo);
+        }
+        // El medidor tiene su propio control de cambios dentro del HUD.
+        hud->mostrarCaos(libre.llenadoCaos(), libre.enCaos(), libre.esCaosPermanente(),
+                         static_cast<int>(std::ceil(libre.segundosParaBajar())), efectos.congelado());
+        return;
+    }
+
     const int segundos = static_cast<int>(std::ceil(std::max(0.0, segundosRestantes)));
     const int multiplicador = efectos.multiplicadorPuntos();
     if (vidas == hudVidas && puntos == hudPuntos && segundos == hudSegundos

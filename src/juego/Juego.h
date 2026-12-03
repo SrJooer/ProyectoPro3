@@ -37,6 +37,7 @@ public:
 
     void iniciarNivel(int numeroNivel);
     void continuarPartida(const PartidaGuardada &guardada);
+    void iniciarModoLibre();
     /** Libera la partida actual (al volver al menú). */
     void detener();
 
@@ -46,6 +47,7 @@ signals:
     void nivelCompletado(int nivel, int puntos, int segundosUsados);
     void juegoCompletado(int puntos, int segundosUsados);
     void partidaPerdida(int nivel, int puntos, int segundosUsados);
+    void modoLibreTerminado(int puntos, int segundosJugados, int oleada);
 
 protected:
     void keyPressEvent(QKeyEvent *evento) override;

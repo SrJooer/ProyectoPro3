@@ -152,6 +152,29 @@ bool Pelota::rebotarPaleta(const QRectF &paleta)
 }
 
 /**
+ * Piso temporal (power-up Escudo): si la pelota baja y su borde inferior cruza la línea,
+ * se refleja con la normal (0, -1), igual que en el techo pero al revés.
+ */
+bool Pelota::rebotarEscudo(double yEscudo)
+{
+    if (velY <= 0 || posY + radioPelota < yEscudo)
+        return false;
+    posY = yEscudo - radioPelota;
+    reflejar(0, -1);
+    normalizar();
+    evitarTrayectoriaHorizontal();
+    return true;
+}
+
+/** Contacto círculo-rectángulo sin modificar la pelota (la pelota de fuego atraviesa lo que toca). */
+bool Pelota::tocaRect(const QRectF &rect) const
+{
+    const double dx = posX - std::clamp(posX, rect.left(), rect.right());
+    const double dy = posY - std::clamp(posY, rect.top(), rect.bottom());
+    return dx * dx + dy * dy <= radioPelota * radioPelota;
+}
+
+/**
  * Colisión círculo-rectángulo:
  *  1) Se busca el punto del rectángulo más cercano al centro de la pelota.
  *  2) Si la distancia a ese punto es menor que el radio, hay choque.

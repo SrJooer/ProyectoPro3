@@ -128,3 +128,11 @@ bool GestorUsuarios::actualizarPuntos(const QString &username, int nuevosPuntos)
     }
     return false;
 }
+
+QList<Usuario> GestorUsuarios::listarUsuarios()
+{
+    QList<Usuario> usuarios;
+    for (const Registro &registro : leerRegistros())
+        usuarios.append(Usuario{registro.username, registro.puntos});
+    return usuarios;
+}

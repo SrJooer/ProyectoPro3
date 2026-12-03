@@ -46,5 +46,9 @@ juego/
   powerup_puntos_x2.png        76x36
   powerup_vida.png             76x36
   powerup_velocidad.png        76x36
+  powerup_bomba.png            76x36   (solo modo libre)
+  powerup_escudo.png           76x36   (solo modo libre)
+  powerup_congelar.png         76x36   (solo modo libre)
+  powerup_fuego.png            76x36   (solo modo libre)
 
 Despues de agregar imagenes, vuelve a compilar (Ctrl+B) para que CMake las copie junto al .exe.

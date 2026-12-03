@@ -88,10 +88,31 @@ int GestorEfectos::multiplicadorPuntos() const
     return estaActivo(TipoPowerUp::Multiplicador) ? Const::MULTIPLICADOR_PUNTOS : 1;
 }
 
-/** Texto para el HUD, del efecto más reciente al más antiguo. Ejemplo: "LASER 8s   x2 5s". */
-QString GestorEfectos::resumenParaHud() const
+bool GestorEfectos::escudoActivo() const
+{
+    return estaActivo(TipoPowerUp::Escudo);
+}
+
+bool GestorEfectos::congelado() const
+{
+    return estaActivo(TipoPowerUp::Congelar);
+}
+
+bool GestorEfectos::fuegoActivo() const
+{
+    return estaActivo(TipoPowerUp::Fuego);
+}
+
+/**
+ * Texto para el HUD, del efecto más reciente al más antiguo. Ejemplo: "LÁSER 8s   x2 5s".
+ * Como la pila guarda el más reciente en la cima, basta con recorrerla y cortar en "maximo":
+ * en el modo caos pueden juntarse muchos efectos y no cabrían todos en la franja.
+ */
+QString GestorEfectos::resumenParaHud(int maximo) const
 {
     QString resumen;
+    int mostrados = 0;
+    int ocultos = 0;
     efectosActivos.paraCada([&](const EfectoTemporal *efecto) {
         QString nombre;
         switch (efecto->tipo) {
@@ -100,11 +121,21 @@ QString GestorEfectos::resumenParaHud() const
         case TipoPowerUp::Laser:         nombre = "LÁSER"; break;
         case TipoPowerUp::Multiplicador: nombre = "x2"; break;
         case TipoPowerUp::Velocidad:     nombre = "VELOC"; break;
+        case TipoPowerUp::Escudo:        nombre = "ESCUDO"; break;
+        case TipoPowerUp::Congelar:      nombre = "HIELO"; break;
+        case TipoPowerUp::Fuego:         nombre = "FUEGO"; break;
         default: return;
+        }
+        if (mostrados >= maximo) {
+            ++ocultos;
+            return;
         }
         if (!resumen.isEmpty())
             resumen += "   ";
         resumen += QString("%1 %2s").arg(nombre).arg(static_cast<int>(std::ceil(efecto->segundosRestantes)));
+        ++mostrados;
     });
+    if (ocultos > 0)
+        resumen += QString("   +%1").arg(ocultos);
     return resumen;
 }

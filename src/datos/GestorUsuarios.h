@@ -1,6 +1,7 @@
 #ifndef GESTORUSUARIOS_H
 #define GESTORUSUARIOS_H
 
+#include <QList>
 #include <QString>
 
 /** Datos públicos de un jugador (la contraseña nunca sale de GestorUsuarios). */
@@ -25,6 +26,8 @@ public:
     static bool validarLogin(const QString &username, const QString &contrasena, Usuario &usuarioEncontrado);
     /** Guarda el puntaje solo si supera al mejor que ya tenía el jugador. */
     static bool actualizarPuntos(const QString &username, int nuevosPuntos);
+    /** Todos los jugadores registrados (sin contraseñas), en el orden del archivo. */
+    static QList<Usuario> listarUsuarios();
 };
 
 #endif

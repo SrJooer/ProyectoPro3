@@ -26,6 +26,13 @@ public:
 
     void actualizar(int vidas, int nivel, const QString &nombreNivel,
                     int segundosRestantes, int puntos, int multiplicador);
+
+    // ---- Modo libre -----------------------------------------------------------
+    /** Muestra u oculta los elementos propios del modo libre (medidor de caos, combo, bajada). */
+    void configurarModoLibre(bool activo);
+    void actualizarLibre(int vidas, int oleada, int segundosJugados, int puntos, int multiplicador, int combo);
+    /** Medidor de caos (0..1), si el caos está activo, y segundos para la próxima bajada. */
+    void mostrarCaos(double llenado, bool enCaos, bool permanente, int segundosParaBajar, bool congelado);
     void mostrarEfectos(const QString &texto);
     void mostrarAviso(const QString &texto, const QColor &color);
     void mostrarMensaje(const QString &titulo, const QString &detalle);
@@ -47,6 +54,16 @@ private:
     QGraphicsSimpleTextItem *textoTitulo = nullptr;
     QGraphicsSimpleTextItem *textoDetalle = nullptr;
     QTimer *temporizadorAviso = nullptr;
+
+    // Modo libre
+    QGraphicsSimpleTextItem *textoCombo = nullptr;
+    QGraphicsRectItem *barraCaos = nullptr;
+    QGraphicsRectItem *rellenoCaos = nullptr;
+    QGraphicsSimpleTextItem *textoCaos = nullptr;
+    QGraphicsSimpleTextItem *textoBajada = nullptr;
+    double ultimoLlenado = -1;
+    int ultimaBajada = -1;
+    int ultimoEstadoCaos = -1;
 };
 
 #endif

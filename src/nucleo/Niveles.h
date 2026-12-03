@@ -7,13 +7,14 @@
  * Datos de los 3 niveles del juego (el reto del PDF). Solo describe cada
  * nivel; quien lo construye es MatrizBloques y quien lo juega es Partida.
  *
- *   Nivel 1: muro estándar, bloques de 1 golpe, velocidad constante, sin power-ups.
- *   Nivel 2: bloques reforzados (2-3 golpes) e indestructibles, power-ups básicos.
+ *   Nivel 1: muro estándar, bloques de 1 golpe, velocidad constante, power-ups básicos (solo buenos).
+ *   Nivel 2: bloques reforzados (2-3 golpes) e indestructibles, más power-ups.
  *   Nivel 3: filas que se desplazan, multipelota y velocidad que aumenta con el tiempo.
  */
 namespace Niveles {
 
 constexpr int TOTAL = 3;
+constexpr int NIVEL_MODO_LIBRE = 0;     // así se identifica el modo libre en el ranking
 constexpr int MAX_VARIANTES = 2;
 
 struct ConfiguracionNivel {

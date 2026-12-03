@@ -27,16 +27,31 @@ tenían que cargar 70 millones de elementos en memoria.
 ## Niveles
 | Nivel | Qué tiene |
 |---|---|
-| 1 Muro estándar | Bloques de 1 golpe, velocidad constante, sin power-ups |
-| 2 Muro blindado | Bloques reforzados (2 o 3 golpes, cambian de color), bloques metálicos indestructibles, power-ups |
+| 1 Muro estándar | Bloques de 1 golpe, velocidad constante, power-ups básicos (paleta larga, pelotas extra, vida extra) |
+| 2 Muro blindado | Bloques reforzados (2 o 3 golpes, cambian de color), bloques metálicos indestructibles, más power-ups (también láser y pelotas extra) |
 | 3 Muros en movimiento | Filas que se desplazan, multipelota, láser y velocidad que aumenta con el tiempo |
 
 Cada nivel tiene dos diseños y el juego elige uno al azar **sin repetir el último**. Cada nivel tiene un límite de tiempo y los segundos que sobran dan puntos extra.
 Los diseños están en `src/nucleo/Niveles.cpp` como matrices fáciles de editar (`S` simple, `D` doble golpe, `T` triple golpe, `X` metálico, `V` vacío).
 
+## Modo libre
+Botón **MODO LIBRE** del menú (debajo de **MODO HISTORIA**). Sin cronómetro: dura hasta perder las 3 vidas o hasta que un bloque
+destruible cruce la línea rosa. La matriz (17 filas) baja una fila cada 12 s y el intervalo se acorta con cada oleada (mínimo 5 s).
+
+- **Oleadas:** cada 5 filas nuevas. Suben la velocidad de la pelota y aparecen reforzados, triples y metálicos.
+- **Combo:** cada 5 bloques rotos sin tocar la paleta multiplica los puntos (hasta x4).
+- **Modo caos:** el medidor del HUD se llena rompiendo bloques; lleno, empiezan 20 s de caos (casi todo suelta power-ups y
+  llueven del cielo; los efectos duran menos). Desde la oleada 8 el caos es permanente.
+- No se guarda la partida: solo el puntaje entra al ranking (también si sales a mitad de partida).
+
+Las reglas están en `src/juego/ModoLibre.cpp` y los números en la sección *Modo libre* de `src/nucleo/Constantes.h`.
+
 ## Power-ups
 Alargar paleta · reducir paleta · pelotas extra · láser temporal · puntos x2 · vida extra · velocidad extra.
-Los efectos temporales duran 12 s (`Const::DURACION_EFECTO`).
+Solo en el modo libre: **bomba** (rompe 3x3, también metálicos) · **escudo** (piso temporal) · **congelar** (detiene la bajada) ·
+**pelota de fuego** (atraviesa bloques).
+Probabilidad de premio por bloque: 35 % (`Const::PROBABILIDAD_POWERUP`), 85 % durante el caos.
+Los efectos temporales duran 12 s (`Const::DURACION_EFECTO`); fuego y congelar, 8 s.
 
 ## Cambiar los gráficos por imágenes (assets)
 El juego se ve con formas y colores por defecto (tema alegre, fuente Comic Sans MS y fondo de burbujas animadas),

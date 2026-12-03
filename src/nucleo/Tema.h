@@ -60,6 +60,15 @@ inline const QColor FRANJA_HUD("#3D2F5C");
 inline const QColor POWERUP_PELOTAS("#9EC9FF");
 inline const QColor POWERUP_PUNTOS("#FFC46B");
 inline const QColor POWERUP_VELOCIDAD("#FFAD9E");
+inline const QColor POWERUP_BOMBA("#B9A3F0");      // lila
+inline const QColor POWERUP_ESCUDO("#9FEAF0");     // aguamarina
+inline const QColor POWERUP_HIELO("#E3F4FF");      // hielo
+inline const QColor POWERUP_FUEGO("#FF9A6B");      // naranja
+/** Elementos del modo libre. */
+inline const QColor PELOTA_FUEGO("#FF8A5C");       // aura de la pelota de fuego
+inline const QColor ESCUDO("#9FEAF0");             // piso temporal
+inline const QColor LINEA_PELIGRO("#FF8FB1");      // línea que los bloques no deben cruzar
+inline const QColor CAOS("#FF7FA8");               // tinte que late durante el modo caos
 
 // ---- Escala (pantalla completa) ------------------------------------------------
 /**

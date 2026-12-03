@@ -23,6 +23,7 @@ public:
     virtual void activarEfectoTemporal(TipoPowerUp tipo) = 0;
     virtual void agregarPelotasExtra(int cantidad) = 0;
     virtual void sumarVida() = 0;
+    virtual void armarBomba() = 0;          // la bomba no dura un tiempo: espera al próximo bloque
 };
 
 /**

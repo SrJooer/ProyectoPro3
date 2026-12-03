@@ -9,9 +9,24 @@
 #include <QPen>
 #include <QTimer>
 
+#include <algorithm>
+#include <cmath>
+#include <initializer_list>
+
 namespace {
 constexpr int MARGEN = 14;
 constexpr int DURACION_AVISO_MS = 1800;
+
+// Medidor de caos en la segunda línea de la franja, al centro.
+constexpr double BARRA_X = 270;
+constexpr double BARRA_Y = 28;
+constexpr double BARRA_ANCHO = 170;
+constexpr double BARRA_ALTO = 15;
+
+QString formatoTiempo(int segundos)
+{
+    return QString("%1:%2").arg(segundos / 60, 2, 10, QChar('0')).arg(segundos % 60, 2, 10, QChar('0'));
+}
 }
 
 Hud::Hud(QGraphicsScene *escenaJuego, QObject *parent)
@@ -41,12 +56,23 @@ Hud::Hud(QGraphicsScene *escenaJuego, QObject *parent)
     temporizadorAviso = new QTimer(this);
     temporizadorAviso->setSingleShot(true);
     connect(temporizadorAviso, &QTimer::timeout, this, &Hud::ocultarAviso);
+
+    // ---- Modo libre (ocultos hasta que se juegue ese modo) ----
+    textoCombo = crearTexto(14, Tema::ACENTO, 51);
+    barraCaos = escena->addRect(BARRA_X, BARRA_Y, BARRA_ANCHO, BARRA_ALTO, QPen(Tema::BORDE, 1.5), QBrush(Tema::PANEL));
+    barraCaos->setZValue(51);
+    rellenoCaos = escena->addRect(BARRA_X, BARRA_Y, 0, BARRA_ALTO, Qt::NoPen, QBrush(Tema::CAOS));
+    rellenoCaos->setZValue(52);
+    textoCaos = crearTexto(11, Qt::white, 53);
+    textoBajada = crearTexto(13, Qt::white, 51);
+    configurarModoLibre(false);
 }
 
 Hud::~Hud()
 {
     QGraphicsItem *elementos[] = {franja, textoVidas, textoNivel, textoPuntos, textoTiempo, textoEfectos,
-                                  textoAviso, velo, textoTitulo, textoDetalle};
+                                  textoAviso, velo, textoTitulo, textoDetalle,
+                                  textoCombo, barraCaos, rellenoCaos, textoCaos, textoBajada};
     for (QGraphicsItem *elemento : elementos) {
         escena->removeItem(elemento);
         delete elemento;
@@ -81,6 +107,66 @@ void Hud::actualizar(int vidas, int nivel, const QString &nombreNivel,
     // El cronómetro se pone rosa cuando quedan menos de 20 segundos.
     textoTiempo->setBrush(QBrush(segundosRestantes <= 20 ? Tema::ROSA_CLARO : QColor(Qt::white)));
     textoTiempo->setPos(MARGEN, 25);
+}
+
+// =============================================================================
+// Modo libre
+// =============================================================================
+
+void Hud::configurarModoLibre(bool activo)
+{
+    for (QGraphicsItem *elemento : std::initializer_list<QGraphicsItem *>{textoCombo, barraCaos, rellenoCaos,
+                                                                        textoCaos, textoBajada})
+        elemento->setVisible(activo);
+    ultimoLlenado = -1;
+    ultimaBajada = -1;
+    ultimoEstadoCaos = -1;
+}
+
+void Hud::actualizarLibre(int vidas, int oleada, int segundosJugados, int puntos, int multiplicador, int combo)
+{
+    textoVidas->setText(QString("♥ ").repeated(vidas).trimmed());
+    textoVidas->setPos(MARGEN, 2);
+
+    textoNivel->setText(QString("MODO LIBRE - Oleada %1").arg(oleada));
+    textoNivel->setPos((Const::ANCHO - textoNivel->boundingRect().width()) / 2, 2);
+
+    textoPuntos->setText(multiplicador > 1 ? QString("Puntos %1  x%2").arg(puntos).arg(multiplicador)
+                                           : QString("Puntos %1").arg(puntos));
+    textoPuntos->setPos(Const::ANCHO - MARGEN - textoPuntos->boundingRect().width(), 2);
+
+    // En el modo libre el tiempo cuenta hacia ADELANTE: es cuánto lleva sobreviviendo.
+    textoTiempo->setText(QString("Tiempo %1").arg(formatoTiempo(segundosJugados)));
+    textoTiempo->setBrush(QBrush(Qt::white));
+    textoTiempo->setPos(MARGEN, 25);
+
+    textoCombo->setText(combo > 1 ? QString("COMBO x%1").arg(combo) : QString());
+    textoCombo->setPos(MARGEN + textoTiempo->boundingRect().width() + 14, 25);
+}
+
+void Hud::mostrarCaos(double llenado, bool enCaos, bool permanente, int segundosParaBajar, bool congelado)
+{
+    llenado = std::clamp(llenado, 0.0, 1.0);
+    const int estado = permanente ? 2 : (enCaos ? 1 : 0);
+    if (std::fabs(llenado - ultimoLlenado) >= 0.005 || estado != ultimoEstadoCaos) {
+        ultimoLlenado = llenado;
+        ultimoEstadoCaos = estado;
+        rellenoCaos->setRect(BARRA_X, BARRA_Y, BARRA_ANCHO * llenado, BARRA_ALTO);
+        rellenoCaos->setBrush(QBrush(enCaos ? Tema::ACENTO : Tema::CAOS));
+        textoCaos->setText(permanente ? "¡CAOS TOTAL!" : (enCaos ? "¡MODO CAOS!" : "CAOS"));
+        textoCaos->setBrush(QBrush(enCaos ? Tema::CONTORNO : QColor(Qt::white)));
+        textoCaos->setPos(BARRA_X + (BARRA_ANCHO - textoCaos->boundingRect().width()) / 2,
+                          BARRA_Y + (BARRA_ALTO - textoCaos->boundingRect().height()) / 2);
+    }
+
+    const int bajada = congelado ? -2 : std::max(0, segundosParaBajar);
+    if (bajada != ultimaBajada) {
+        ultimaBajada = bajada;
+        textoBajada->setText(congelado ? QString("↓ hielo") : QString("↓ %1s").arg(bajada));
+        textoBajada->setBrush(QBrush(congelado ? Tema::POWERUP_HIELO
+                                               : (bajada <= 2 ? Tema::ROSA_CLARO : QColor(Qt::white))));
+        textoBajada->setPos(BARRA_X + BARRA_ANCHO + 10, 25);
+    }
 }
 
 void Hud::mostrarEfectos(const QString &texto)

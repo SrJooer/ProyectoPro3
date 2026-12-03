@@ -159,6 +159,52 @@ public:
     bool esBeneficioso() const override { return false; }
 };
 
+// ---- Power-ups del modo libre ---------------------------------------------
+
+/** El próximo bloque que toque la pelota explota junto con sus 8 vecinos (incluso los metálicos). */
+class PowerUpBomba : public PowerUp
+{
+public:
+    PowerUpBomba(double x, double y) : PowerUp(TipoPowerUp::Bomba, x, y) {}
+    void aplicar(ReceptorPowerUps &receptor) const override { receptor.armarBomba(); }
+    QString etiqueta() const override { return "BOM"; }
+    QString aviso() const override { return "BOMBA LISTA"; }
+    QColor color() const override { return Tema::POWERUP_BOMBA; }
+};
+
+/** Un piso temporal debajo de la paleta: la pelota rebota en él en lugar de perderse. */
+class PowerUpEscudo : public PowerUp
+{
+public:
+    PowerUpEscudo(double x, double y) : PowerUp(TipoPowerUp::Escudo, x, y) {}
+    void aplicar(ReceptorPowerUps &receptor) const override { receptor.activarEfectoTemporal(tipo()); }
+    QString etiqueta() const override { return "ESC"; }
+    QString aviso() const override { return "ESCUDO"; }
+    QColor color() const override { return Tema::POWERUP_ESCUDO; }
+};
+
+/** Detiene la bajada de los bloques durante unos segundos. */
+class PowerUpCongelar : public PowerUp
+{
+public:
+    PowerUpCongelar(double x, double y) : PowerUp(TipoPowerUp::Congelar, x, y) {}
+    void aplicar(ReceptorPowerUps &receptor) const override { receptor.activarEfectoTemporal(tipo()); }
+    QString etiqueta() const override { return "HIE"; }
+    QString aviso() const override { return "BLOQUES CONGELADOS"; }
+    QColor color() const override { return Tema::POWERUP_HIELO; }
+};
+
+/** Pelota de fuego: atraviesa los bloques rompiéndolos de un golpe (en los metálicos sigue rebotando). */
+class PowerUpFuego : public PowerUp
+{
+public:
+    PowerUpFuego(double x, double y) : PowerUp(TipoPowerUp::Fuego, x, y) {}
+    void aplicar(ReceptorPowerUps &receptor) const override { receptor.activarEfectoTemporal(tipo()); }
+    QString etiqueta() const override { return "FUE"; }
+    QString aviso() const override { return "PELOTA DE FUEGO"; }
+    QColor color() const override { return Tema::POWERUP_FUEGO; }
+};
+
 } // namespace
 
 PowerUp *PowerUp::crear(TipoPowerUp tipo, double centroX, double centroY, QGraphicsScene *escena)
@@ -172,6 +218,10 @@ PowerUp *PowerUp::crear(TipoPowerUp tipo, double centroX, double centroY, QGraph
     case TipoPowerUp::Multiplicador: nuevo = new PowerUpMultiplicador(centroX, centroY); break;
     case TipoPowerUp::VidaExtra:     nuevo = new PowerUpVidaExtra(centroX, centroY);     break;
     case TipoPowerUp::Velocidad:     nuevo = new PowerUpVelocidad(centroX, centroY);     break;
+    case TipoPowerUp::Bomba:         nuevo = new PowerUpBomba(centroX, centroY);         break;
+    case TipoPowerUp::Escudo:        nuevo = new PowerUpEscudo(centroX, centroY);        break;
+    case TipoPowerUp::Congelar:      nuevo = new PowerUpCongelar(centroX, centroY);      break;
+    case TipoPowerUp::Fuego:         nuevo = new PowerUpFuego(centroX, centroY);         break;
     case TipoPowerUp::Cantidad:      return nullptr;
     }
     nuevo->crearGrafico(escena);

@@ -6,6 +6,7 @@
 #include "Juego.h"
 #include "MenuJuego.h"
 #include "MenuPrincipal.h"
+#include "Niveles.h"
 #include "PaginaInicioSesion.h"
 #include "PaginaRegistro.h"
 #include "PantallaAjustes.h"
@@ -87,9 +88,13 @@ void VentanaPrincipal::conectarNavegacion()
     });
 
     // --- Menú del jugador ---
-    connect(menuJuego, &MenuJuego::jugarPresionado, this, [this]() {
+    connect(menuJuego, &MenuJuego::modoHistoriaPresionado, this, [this]() {
         pantallaNiveles->establecerUsuario(usuarioActual.username);
         setCurrentWidget(pantallaNiveles);
+    });
+    connect(menuJuego, &MenuJuego::modoLibrePresionado, this, [this]() {
+        setCurrentWidget(juego);
+        juego->iniciarModoLibre();
     });
     connect(menuJuego, &MenuJuego::continuarPresionado, this, &VentanaPrincipal::alContinuarPartida);
     connect(menuJuego, &MenuJuego::rankingPresionado, this, [this]() {
@@ -118,6 +123,7 @@ void VentanaPrincipal::conectarNavegacion()
     connect(juego, &Juego::guardarPartidaSolicitado, this, &VentanaPrincipal::alGuardarPartida);
     connect(juego, &Juego::nivelCompletado, this, &VentanaPrincipal::alCompletarNivel);
     connect(juego, &Juego::partidaPerdida, this, &VentanaPrincipal::alPerderPartida);
+    connect(juego, &Juego::modoLibreTerminado, this, &VentanaPrincipal::alTerminarModoLibre);
 }
 
 /** Aplica al audio lo que el jugador dejó guardado la última vez. */
@@ -151,7 +157,8 @@ void VentanaPrincipal::abrirDesde(QWidget *origen, QWidget *destino)
 
 void VentanaPrincipal::mostrarMenuDelJugador()
 {
-    menuJuego->establecerUsuario(usuarioActual);
+    menuJuego->establecerUsuario(usuarioActual,
+                                 GestorPuntajes::mejorPuntajeDe(usuarioActual.username, Niveles::NIVEL_MODO_LIBRE));
     menuJuego->mostrarBotonContinuar(GestorPartidas::existe(usuarioActual.username));
     setCurrentWidget(menuJuego);
 }
@@ -206,7 +213,7 @@ void VentanaPrincipal::alGuardarPartida(const PartidaGuardada &partida)
         QMessageBox::warning(this, "Guardar partida", "No se pudo guardar la partida.");
 }
 
-void VentanaPrincipal::registrarResultado(int nivel, int puntos, int segundosUsados, bool completado)
+void VentanaPrincipal::registrarResultado(int nivel, int puntos, int segundosUsados, bool completado, int oleada)
 {
     RegistroPuntaje registro;
     registro.usuario = usuarioActual.username;
@@ -214,9 +221,11 @@ void VentanaPrincipal::registrarResultado(int nivel, int puntos, int segundosUsa
     registro.puntos = puntos;
     registro.segundos = segundosUsados;
     registro.completado = completado;
+    registro.oleada = oleada;
     GestorPuntajes::registrar(registro);
 
-    if (GestorUsuarios::actualizarPuntos(usuarioActual.username, puntos))
+    // El récord de la cuenta es el del modo historia; el del modo libre se calcula desde puntajes.txt.
+    if (nivel != Niveles::NIVEL_MODO_LIBRE && GestorUsuarios::actualizarPuntos(usuarioActual.username, puntos))
         usuarioActual.puntos = std::max(usuarioActual.puntos, puntos);
 }
 
@@ -228,6 +237,12 @@ void VentanaPrincipal::alCompletarNivel(int nivel, int puntos, int segundosUsado
 void VentanaPrincipal::alPerderPartida(int nivel, int puntos, int segundosUsados)
 {
     registrarResultado(nivel, puntos, segundosUsados, false);
+}
+
+/** El modo libre no se guarda: solo su puntaje entra al ranking (nivel 0 en puntajes.txt). */
+void VentanaPrincipal::alTerminarModoLibre(int puntos, int segundosJugados, int oleada)
+{
+    registrarResultado(Niveles::NIVEL_MODO_LIBRE, puntos, segundosJugados, false, oleada);
 }
 
 void VentanaPrincipal::alVolverDelJuego()

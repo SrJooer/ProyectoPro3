@@ -46,6 +46,12 @@ MenuEnPartida::MenuEnPartida(QWidget *parent)
     connect(botonMenu, &QPushButton::clicked, this, &MenuEnPartida::menuPresionado);
 }
 
+void MenuEnPartida::configurarModoLibre(bool activo)
+{
+    modoLibre = activo;
+    botonReiniciar->setText(activo ? "NUEVA PARTIDA" : "REINICIAR NIVEL");
+}
+
 /** Muestra solo los botones que tienen sentido en cada situación. */
 void MenuEnPartida::mostrar(Modo modo, const QString &titulo, const QString &detalle)
 {
@@ -57,7 +63,7 @@ void MenuEnPartida::mostrar(Modo modo, const QString &titulo, const QString &det
     etiquetaDetalle->setVisible(!detalle.isEmpty());
 
     botonContinuar->setVisible(modo == Modo::Pausa);
-    botonGuardar->setVisible(modo == Modo::Pausa);
+    botonGuardar->setVisible(modo == Modo::Pausa && !modoLibre);
     botonReiniciar->setVisible(modo == Modo::Pausa || modo == Modo::Derrota);
     botonSiguiente->setVisible(modo == Modo::NivelCompletado);
     botonMenu->setVisible(true);

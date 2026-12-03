@@ -73,12 +73,24 @@ MatrizBloques::~MatrizBloques()
     liberarTodo();
 }
 
-/** Reserva la matriz con punteros dobles: primero las filas, luego las columnas de cada fila. */
-void MatrizBloques::reservarMemoria()
+/**
+ * Reserva la matriz con punteros dobles: primero el arreglo de punteros (una entrada por fila)
+ * y luego las columnas de cada fila. La cantidad de filas se decide aquí, en tiempo de ejecución.
+ */
+void MatrizBloques::reservarMemoria(int cantidadFilas)
 {
-    matriz = new Bloque *[Const::FILAS];
-    for (int fila = 0; fila < Const::FILAS; ++fila)
+    filas = std::clamp(cantidadFilas, 1, Const::FILAS_MAX);
+    matriz = new Bloque *[filas];
+    for (int fila = 0; fila < filas; ++fila)
         matriz[fila] = new Bloque[Const::COLUMNAS];
+
+    for (int fila = 0; fila < Const::FILAS_MAX; ++fila) {
+        desplazamiento[fila] = 0;
+        velocidadFila[fila] = 0;
+        limiteIzquierdo[fila] = 0;
+        limiteDerecho[fila] = 0;
+        desplazamientoVisible[fila] = 0;
+    }
 }
 
 /** Libera primero los objetos gráficos, después cada fila con delete[] y al final el arreglo de punteros. */
@@ -87,7 +99,7 @@ void MatrizBloques::liberarTodo()
     if (!matriz)
         return;
 
-    for (int fila = 0; fila < Const::FILAS; ++fila) {
+    for (int fila = 0; fila < filas; ++fila) {
         for (int columna = 0; columna < Const::COLUMNAS; ++columna)
             liberarBloqueGrafico(fila, columna);
         delete[] matriz[fila];
@@ -114,9 +126,9 @@ QRectF MatrizBloques::rectCelda(int fila, int columna) const
 }
 
 /** Elige al azar el power-up que soltará un bloque (o ninguno), solo entre los permitidos del nivel. */
-int MatrizBloques::elegirPremio(unsigned powerUpsPermitidos) const
+int MatrizBloques::elegirPremio(unsigned powerUpsPermitidos, double probabilidad) const
 {
-    if (powerUpsPermitidos == 0 || QRandomGenerator::global()->generateDouble() >= Const::PROBABILIDAD_POWERUP)
+    if (powerUpsPermitidos == 0 || QRandomGenerator::global()->generateDouble() >= probabilidad)
         return -1;
 
     int candidatos[static_cast<int>(TipoPowerUp::Cantidad)];
@@ -128,16 +140,23 @@ int MatrizBloques::elegirPremio(unsigned powerUpsPermitidos) const
     return candidatos[QRandomGenerator::global()->bounded(cantidad)];
 }
 
-void MatrizBloques::crearItemGrafico(int fila, int columna)
+/**
+ * El gráfico se crea en coordenadas locales (0,0) y se coloca con setPos: así, cuando la fila
+ * baja (modo libre) o se desplaza (nivel 3), basta con mover el objeto.
+ */
+void MatrizBloques::crearItemGrafico(int fila, int columna, int tono)
 {
     Bloque &bloque = matriz[fila][columna];
-    bloque.item = new Sprite(rectBase(fila, columna), Sprite::Forma::Redondeado,
-                             colorDe(bloque.tipoOriginal, bloque.golpesRestantes, fila));
+    if (tono < 0)
+        tono = fila;
+    bloque.item = new Sprite(QRectF(0, 0, Const::BLOQUE_ANCHO, Const::BLOQUE_ALTO), Sprite::Forma::Redondeado,
+                             colorDe(bloque.tipoOriginal, bloque.golpesRestantes, tono));
+    colocarItem(fila, columna);
     if (bloque.tipoOriginal == TipoBloque::Indestructible)
         bloque.item->setBorde(Tema::BLOQUE_INDESTRUCTIBLE_BORDE, 2);
     else
         bloque.item->setBorde(Tema::BLOQUE_CONTORNO, 2);   // contorno verde oscuro, estilo caricatura
-    bloque.item->setImagen(imagenDe(bloque.tipoOriginal, bloque.golpesRestantes, fila));
+    bloque.item->setImagen(imagenDe(bloque.tipoOriginal, bloque.golpesRestantes, tono));
     escena->addItem(bloque.item);
     ++items;
 }
@@ -148,7 +167,7 @@ void MatrizBloques::crearItemGrafico(int fila, int columna)
  */
 void MatrizBloques::prepararFilas(const Niveles::ConfiguracionNivel &nivel)
 {
-    for (int fila = 0; fila < Const::FILAS; ++fila) {
+    for (int fila = 0; fila < filas; ++fila) {
         desplazamiento[fila] = 0;
         velocidadFila[fila] = 0;
 
@@ -170,7 +189,7 @@ void MatrizBloques::prepararFilas(const Niveles::ConfiguracionNivel &nivel)
         limiteDerecho[fila] = (Const::ANCHO - MARGEN_PANTALLA) - derecha.right();
 
         const bool hayEspacio = (limiteDerecho[fila] - limiteIzquierdo[fila]) > 8.0;
-        if (nivel.filasMoviles && hayEspacio)
+        if (nivel.filasMoviles && hayEspacio && fila < Const::FILAS)
             velocidadFila[fila] = nivel.velocidadFila[fila];
     }
 }
@@ -178,7 +197,7 @@ void MatrizBloques::prepararFilas(const Niveles::ConfiguracionNivel &nivel)
 void MatrizBloques::construir(const Niveles::ConfiguracionNivel &nivel, int variante)
 {
     liberarTodo();
-    reservarMemoria();
+    reservarMemoria(Const::FILAS);
     powerUpsActivos = nivel.powerUpsPermitidos;
     variante = std::clamp(variante, 0, nivel.variantes - 1);
 
@@ -191,7 +210,8 @@ void MatrizBloques::construir(const Niveles::ConfiguracionNivel &nivel, int vari
                 continue;
 
             Bloque &bloque = matriz[fila][columna];
-            const int premio = (tipo == TipoBloque::Indestructible) ? -1 : elegirPremio(powerUpsActivos);
+            const int premio = (tipo == TipoBloque::Indestructible)
+                                   ? -1 : elegirPremio(powerUpsActivos, Const::PROBABILIDAD_POWERUP);
             bloque.configurar(tipo, golpes, premio);
             crearItemGrafico(fila, columna);
             if (bloque.esDestruible())
@@ -207,7 +227,7 @@ void MatrizBloques::construirDesdeEstado(const Niveles::ConfiguracionNivel &nive
                                          const int golpes[Const::FILAS][Const::COLUMNAS])
 {
     liberarTodo();
-    reservarMemoria();
+    reservarMemoria(Const::FILAS);
     powerUpsActivos = nivel.powerUpsPermitidos;
 
     for (int fila = 0; fila < Const::FILAS; ++fila) {
@@ -219,7 +239,8 @@ void MatrizBloques::construirDesdeEstado(const Niveles::ConfiguracionNivel &nive
 
             const TipoBloque tipo = static_cast<TipoBloque>(tipoGuardado);
             Bloque &bloque = matriz[fila][columna];
-            const int premio = (tipo == TipoBloque::Indestructible) ? -1 : elegirPremio(powerUpsActivos);
+            const int premio = (tipo == TipoBloque::Indestructible)
+                                   ? -1 : elegirPremio(powerUpsActivos, Const::PROBABILIDAD_POWERUP);
             bloque.configurar(tipo, std::clamp(golpes[fila][columna], 0, 3), premio);
             crearItemGrafico(fila, columna);
             if (bloque.esDestruible())
@@ -229,14 +250,97 @@ void MatrizBloques::construirDesdeEstado(const Niveles::ConfiguracionNivel &nive
     prepararFilas(nivel);
 }
 
+// =============================================================================
+// Modo libre: la matriz que baja
+// =============================================================================
+
+void MatrizBloques::construirVacia(int cantidadFilas, unsigned powerUpsPermitidos)
+{
+    liberarTodo();
+    reservarMemoria(cantidadFilas);
+    powerUpsActivos = powerUpsPermitidos;
+    filasGeneradas = 0;
+}
+
+/**
+ * Baja toda la matriz una fila SIN copiar bloques: solo se rotan los punteros de las filas.
+ *
+ *   antes:  matriz[0] -> A   matriz[1] -> B   ...   matriz[16] -> Q (fila de peligro)
+ *   después: matriz[0] -> Q'  matriz[1] -> A   ...   matriz[16] -> P
+ *
+ * La última fila se recicla como fila nueva de arriba (Q'): se vacía, se rellena con los
+ * códigos recibidos y vuelve a usarse, así que no se pide ni se libera memoria con new/delete.
+ */
+bool MatrizBloques::bajarUnaFila(const int codigos[Const::COLUMNAS], double probabilidadPremio)
+{
+    if (!matriz)
+        return false;
+
+    // 1) La última fila sale por abajo: se liberan sus gráficos y sus bloques quedan vacíos.
+    //    (Un bloque destruible nunca llega aquí, porque al tocar esa fila la partida ya terminó;
+    //     los metálicos sí, y simplemente desaparecen.)
+    const int ultima = filas - 1;
+    for (int columna = 0; columna < Const::COLUMNAS; ++columna) {
+        Bloque &bloque = matriz[ultima][columna];
+        if (bloque.esDestruible())
+            --destruiblesRestantes;
+        liberarBloqueGrafico(ultima, columna);
+        bloque = Bloque();
+    }
+
+    // 2) Rotación de punteros: cada fila baja un lugar y la reciclada pasa a ser la fila 0.
+    Bloque *reciclada = matriz[ultima];
+    for (int fila = ultima; fila > 0; --fila) {
+        matriz[fila] = matriz[fila - 1];
+        desplazamiento[fila] = desplazamiento[fila - 1];
+        velocidadFila[fila] = velocidadFila[fila - 1];
+        limiteIzquierdo[fila] = limiteIzquierdo[fila - 1];
+        limiteDerecho[fila] = limiteDerecho[fila - 1];
+        desplazamientoVisible[fila] = desplazamientoVisible[fila - 1];
+    }
+    matriz[0] = reciclada;
+    desplazamiento[0] = velocidadFila[0] = limiteIzquierdo[0] = limiteDerecho[0] = 0;
+    desplazamientoVisible[0] = 0;
+
+    // 3) Se llena la fila nueva y se crean sus gráficos (cada fila nueva con otro tono de verde).
+    const int tono = filasGeneradas++ % 5;
+    for (int columna = 0; columna < Const::COLUMNAS; ++columna) {
+        TipoBloque tipo;
+        int golpes;
+        decodificar(codigos[columna], tipo, golpes);
+        if (tipo == TipoBloque::Vacio)
+            continue;
+        Bloque &bloque = matriz[0][columna];
+        const int premio = (tipo == TipoBloque::Indestructible) ? -1 : elegirPremio(powerUpsActivos, probabilidadPremio);
+        bloque.configurar(tipo, golpes, premio);
+        crearItemGrafico(0, columna, tono);
+        if (bloque.esDestruible())
+            ++destruiblesRestantes;
+    }
+
+    // 4) Los gráficos de las demás filas se mueven a su nueva posición.
+    for (int fila = 1; fila < filas; ++fila) {
+        for (int columna = 0; columna < Const::COLUMNAS; ++columna)
+            colocarItem(fila, columna);
+    }
+
+    // 5) ¿Algún bloque destruible llegó a la línea de peligro?
+    for (int columna = 0; columna < Const::COLUMNAS; ++columna) {
+        if (matriz[ultima][columna].esDestruible())
+            return true;
+    }
+    return false;
+}
+
 /** Copia el estado lógico a dos matrices simples. Solo se llama con el motor de física en pausa. */
 void MatrizBloques::exportarEstado(int tipos[Const::FILAS][Const::COLUMNAS],
                                    int golpes[Const::FILAS][Const::COLUMNAS]) const
 {
     for (int fila = 0; fila < Const::FILAS; ++fila) {
         for (int columna = 0; columna < Const::COLUMNAS; ++columna) {
-            tipos[fila][columna] = matriz ? static_cast<int>(matriz[fila][columna].tipo) : 0;
-            golpes[fila][columna] = matriz ? matriz[fila][columna].golpesRestantes : 0;
+            const bool existe = matriz && fila < filas;
+            tipos[fila][columna] = existe ? static_cast<int>(matriz[fila][columna].tipo) : 0;
+            golpes[fila][columna] = existe ? matriz[fila][columna].golpesRestantes : 0;
         }
     }
 }
@@ -271,12 +375,19 @@ void MatrizBloques::liberarBloqueGrafico(int fila, int columna)
 
 void MatrizBloques::colocarFila(int fila, double desplazamientoFila)
 {
-    if (!matriz)
+    if (!matriz || fila < 0 || fila >= filas)
         return;
-    for (int columna = 0; columna < Const::COLUMNAS; ++columna) {
-        if (matriz[fila][columna].item)
-            matriz[fila][columna].item->setPos(desplazamientoFila, 0);
-    }
+    desplazamientoVisible[fila] = desplazamientoFila;
+    for (int columna = 0; columna < Const::COLUMNAS; ++columna)
+        colocarItem(fila, columna);
+}
+
+/** Pone el gráfico de una celda en su lugar: la posición de su fila más el corrimiento lateral. */
+void MatrizBloques::colocarItem(int fila, int columna)
+{
+    Sprite *item = matriz[fila][columna].item;
+    if (item)
+        item->setPos(rectBase(fila, columna).topLeft() + QPointF(desplazamientoVisible[fila], 0));
 }
 
 TipoBloque MatrizBloques::tipoOriginalDe(int fila, int columna) const
@@ -320,11 +431,55 @@ ResultadoChoque MatrizBloques::aplicarGolpe(int fila, int columna)
 }
 
 /**
+ * Rompe un bloque de una vez sin importar los golpes que le queden (pelota de fuego y bomba).
+ * Un metálico solo se rompe aquí: no cuenta en destruiblesRestantes y no suelta premio.
+ */
+ResultadoChoque MatrizBloques::destruirBloque(int fila, int columna)
+{
+    Bloque &bloque = matriz[fila][columna];
+    if (bloque.tipo == TipoBloque::Vacio)
+        return {};
+
+    const QRectF rect = rectCelda(fila, columna);
+    ResultadoChoque resultado;
+    resultado.tipo = ResultadoChoque::Tipo::Destruido;
+    resultado.fila = fila;
+    resultado.columna = columna;
+    resultado.centroX = rect.center().x();
+    resultado.centroY = rect.center().y();
+
+    if (bloque.esDestruible()) {
+        --destruiblesRestantes;
+        resultado.premio = bloque.premio;
+    }
+    bloque.tipo = TipoBloque::Vacio;
+    bloque.golpesRestantes = 0;
+    return resultado;
+}
+
+/** Bomba: recorre el cuadrado de 3x3 alrededor de la celda y rompe todo lo que encuentre. */
+int MatrizBloques::explotar(int filaCentro, int columnaCentro, ResultadoChoque destruidos[9])
+{
+    if (!matriz)
+        return 0;
+    int cantidad = 0;
+    for (int fila = std::max(0, filaCentro - 1); fila <= std::min(filas - 1, filaCentro + 1); ++fila) {
+        for (int columna = std::max(0, columnaCentro - 1);
+             columna <= std::min(Const::COLUMNAS - 1, columnaCentro + 1); ++columna) {
+            const ResultadoChoque resultado = destruirBloque(fila, columna);
+            if (resultado.tipo == ResultadoChoque::Tipo::Destruido)
+                destruidos[cantidad++] = resultado;
+        }
+    }
+    return cantidad;
+}
+
+/**
  * Choque pelota-matriz. En lugar de revisar los 80 bloques, con aritmética de
  * índices se calculan solo las celdas que toca la pelota (a lo sumo unas 4).
  * Si toca varias, se atiende la más cercana al centro de la pelota.
  */
-ResultadoChoque MatrizBloques::chocarPelota(Pelota &pelota)
+ResultadoChoque MatrizBloques::chocarPelota(Pelota &pelota, bool atravesar)
 {
     if (!matriz)
         return {};
@@ -332,7 +487,7 @@ ResultadoChoque MatrizBloques::chocarPelota(Pelota &pelota)
     int primeraFila = static_cast<int>(std::floor((pelota.y() - pelota.radio() - Const::GRILLA_Y) / PASO_Y));
     int ultimaFila = static_cast<int>(std::floor((pelota.y() + pelota.radio() - Const::GRILLA_Y) / PASO_Y));
     primeraFila = std::max(primeraFila, 0);
-    ultimaFila = std::min(ultimaFila, Const::FILAS - 1);
+    ultimaFila = std::min(ultimaFila, filas - 1);
 
     int filaElegida = -1;
     int columnaElegida = -1;
@@ -364,6 +519,14 @@ ResultadoChoque MatrizBloques::chocarPelota(Pelota &pelota)
 
     if (filaElegida < 0)
         return {};
+
+    // Pelota de fuego: el bloque destruible que toca se rompe entero y la pelota sigue de largo.
+    if (atravesar && matriz[filaElegida][columnaElegida].esDestruible()) {
+        if (!pelota.tocaRect(rectCelda(filaElegida, columnaElegida)))
+            return {};
+        return destruirBloque(filaElegida, columnaElegida);
+    }
+
     if (!pelota.colisionarRect(rectCelda(filaElegida, columnaElegida)))
         return {};
     return aplicarGolpe(filaElegida, columnaElegida);
@@ -376,7 +539,7 @@ ResultadoChoque MatrizBloques::chocarProyectil(const Proyectil &proyectil)
         return {};
 
     const QRectF zona = proyectil.rect();
-    for (int fila = Const::FILAS - 1; fila >= 0; --fila) {
+    for (int fila = filas - 1; fila >= 0; --fila) {
         const QRectF franja = rectCelda(fila, 0);
         if (zona.bottom() < franja.top() || zona.top() > franja.bottom())
             continue;
@@ -393,7 +556,7 @@ ResultadoChoque MatrizBloques::chocarProyectil(const Proyectil &proyectil)
 /** Mueve las filas móviles y las hace rebotar al llegar a los límites de la pantalla. */
 void MatrizBloques::avanzarFilas(double dt)
 {
-    for (int fila = 0; fila < Const::FILAS; ++fila) {
+    for (int fila = 0; fila < filas; ++fila) {
         if (velocidadFila[fila] == 0.0)
             continue;
 

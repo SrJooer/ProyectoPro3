@@ -4,6 +4,7 @@
 #include "Cola.h"
 #include "GestorEfectos.h"
 #include "GestorPartidas.h"
+#include "ModoLibre.h"
 #include "Niveles.h"
 #include "PowerUp.h"
 
@@ -15,6 +16,8 @@ class Hud;
 class MatrizBloques;
 class MotorFisica;
 class Paleta;
+class QGraphicsLineItem;
+class QGraphicsRectItem;
 class QGraphicsScene;
 class QThread;
 class QTimer;
@@ -28,6 +31,12 @@ class VistaProyectil;
  * Es el "director": crea la matriz, la paleta y el motor de física (que corre
  * en un hilo aparte), escucha sus señales y decide qué hacer. No lee el teclado
  * (eso lo hace Juego) ni dibuja textos (eso lo hace Hud).
+ *
+ * Dos modos de juego:
+ *   - Historia: los 3 niveles, con tiempo límite.
+ *   - Libre   : sin tiempo; la matriz baja cada cierto tiempo y la partida termina al
+ *               perder las 3 vidas o si un bloque llega a la línea de peligro. Sus reglas
+ *               (oleadas, combo, caos) están en ModoLibre; aquí solo se aplican.
  *
  * Reparto de hilos:
  *   - Hilo principal  : esta clase, los gráficos, los power-ups que caen (QTimer).
@@ -46,7 +55,10 @@ public:
     // ---- Control de la partida ----------------------------------------------
     void iniciarNivel(int numeroNivel, int puntosAcumulados, int vidas, int variante = -1);
     void continuarPartida(const PartidaGuardada &guardada);
+    void iniciarModoLibre();
     void reiniciarNivel();
+    /** Modo libre: si el jugador sale a mitad de partida, su puntaje igual entra al ranking. */
+    void abandonar();
     void detener();                       // libera todo (al volver al menú)
     void accionPrincipal();               // lanzar pelota / disparar láser / pasar de nivel
     void alternarPausa();
@@ -59,11 +71,13 @@ public:
 
     Estado estado() const { return estadoActual; }
     int nivel() const { return nivelActual; }
+    bool esModoLibre() const { return modoLibre; }
 
     // ---- ReceptorPowerUps (lo llaman los power-ups al ser atrapados) ----------
     void activarEfectoTemporal(TipoPowerUp tipo) override;
     void agregarPelotasExtra(int cantidad) override;
     void sumarVida() override;
+    void armarBomba() override;
 
 signals:
     void menuSolicitado(Partida::Estado estado, const QString &titulo, const QString &detalle);
@@ -71,6 +85,7 @@ signals:
     void nivelCompletado(int nivel, int puntos, int segundosUsados);
     void juegoCompletado(int puntos, int segundosUsados);
     void partidaPerdida(int nivel, int puntos, int segundosUsados);
+    void modoLibreTerminado(int puntos, int segundosJugados, int oleada);
 
 private slots:
     void actualizar();
@@ -86,6 +101,7 @@ private slots:
     void alDesplazarFila(int fila, double desplazamiento);
     void alRebotar(int tipoRebote);
     void alDespejarNivel();
+    void alExplotarBomba(double x, double y);
 
 private:
     // Ciclo de vida de un nivel
@@ -96,6 +112,16 @@ private:
     void dispararLaser();
     void terminarNivelConExito();
     void terminarPartida(const QString &titulo);
+
+    // Modo libre
+    void prepararModo(bool libre);
+    void actualizarModoLibre(double dt);
+    void bajarFilas(int cantidad, bool cuentaParaOleada);
+    void entrarCaos();
+    void salirCaos();
+    void soltarPremioDelCielo();
+    void registrarModoLibre();
+    TipoPowerUp premioAlAzar(bool sinVidaExtra) const;
 
     // Vistas y power-ups
     VistaPelota *buscarVistaPelota(int id) const;
@@ -114,6 +140,8 @@ private:
     void actualizarRapidez();
     void refrescarHud();
     void sonido(int efecto) const;
+    QString textoEfectos() const;
+    double duracionDe(TipoPowerUp tipo) const;
     int elegirVariante(const Niveles::ConfiguracionNivel &configuracion, int numeroNivel);
     int reservarId() { return siguienteId++; }
 
@@ -151,9 +179,20 @@ private:
     double enfriamientoLaser = 0;
     double rapidezActual = 0;
     int siguienteId = 1;
+    bool bombaLista = false;                // hay una bomba esperando el próximo bloque
+
+    // Modo libre
+    bool modoLibre = false;
+    ModoLibre libre;
+    bool puntajeRegistrado = false;         // para no registrar dos veces la misma partida
+    double faseCaos = 0;                    // para el latido del tinte del caos
+    QGraphicsLineItem *lineaPeligro = nullptr;
+    QGraphicsLineItem *lineaEscudo = nullptr;
+    QGraphicsRectItem *veloCaos = nullptr;
 
     // Última información enviada al HUD (para actualizarlo solo cuando cambia)
     int hudVidas = -1, hudPuntos = -1, hudSegundos = -1, hudMultiplicador = -1, hudNivel = -1;
+    int hudOleada = -1, hudCombo = -1;
 };
 
 #endif

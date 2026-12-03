@@ -14,7 +14,7 @@ struct EfectoTemporal {
 
 /**
  * Administra los efectos temporales de los power-ups (paleta larga/corta,
- * láser, puntos x2 y velocidad extra) usando una PILA hecha a mano.
+ * láser, puntos x2, velocidad extra, escudo, congelar y fuego) usando una PILA hecha a mano.
  *
  * El efecto activado más recientemente está en la cima. Al perder una vida o
  * cambiar de nivel, los efectos se deshacen sacándolos de la pila uno por uno
@@ -46,9 +46,13 @@ public:
     double factorVelocidad() const;
     bool laserActivo() const;
     int multiplicadorPuntos() const;
+    bool escudoActivo() const;
+    bool congelado() const;
+    bool fuegoActivo() const;
 
     int cantidad() const { return efectosActivos.tamano(); }
-    QString resumenParaHud() const;
+    /** Texto para el HUD con los "maximo" efectos más recientes (el resto se resume como "+N"). */
+    QString resumenParaHud(int maximo = 3) const;
 
 private:
     bool estaActivo(TipoPowerUp tipo) const;
